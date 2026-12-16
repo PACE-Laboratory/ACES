@@ -44,9 +44,9 @@ Keep aircraft-specific models, datasets, and plotting in a downstream project or
 
 ## Documentation
 
-The shared [notation reference](../NOTATION.md) and [theory](../theory/) define the canonical mathematics and simulation contracts for both implementations. MATLAB-specific implementation and API documentation should describe how those contracts are realized in MATLAB, using source help comments and implementation documentation alongside the corresponding source files.
+The shared [notation reference](../NOTATION.md), [simulation theory](../docs/theory/simulation.md), and [model design](../docs/design/architecture.md) describe the framework. The [MATLAB implementation reference](src/CODE.md) and MATLAB help document the available interfaces.
 
-The [ACES documentation site](https://pace-laboratory.github.io/ACES/dev/) provides project documentation. During the repository transition, the published site may still reflect the previous Julia-only layout. See the shared [documentation directory](../docs/) for the applicable website build instructions.
+See the [ACES documentation site](https://pace-laboratory.github.io/ACES/) or the [local build instructions](../README.md#documentation).
 
 ## Testing
 
@@ -60,4 +60,4 @@ assertSuccess(runtests('tests'))
 
 ## License
 
-ACES is distributed under the GNU General Public License, version 3. See [LICENSE](../LICENSE) for the full terms.
+ACES is distributed under the BSD 3-Clause license. See [LICENSE](../LICENSE) for the full terms.

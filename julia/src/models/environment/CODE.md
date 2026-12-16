@@ -1,6 +1,6 @@
 # Julia Code: Environment
 
-This page documents gravity, atmospheric-density, and composite environment models. See the [environment theory](../theory/environment.md) for the NED altitude convention and atmosphere equations.
+This page documents gravity, atmospheric-density, and composite environment models. See the [environment theory](../../../../docs/theory/environment.md) for the NED altitude convention and atmosphere equations.
 
 The model types and `altitude` are exported. The evaluation and extension interfaces `gravity`, `density`, and `environment` are public but unexported; call them as `ACES.gravity`, `ACES.density`, and `ACES.environment`, or import individual names explicitly.
 
@@ -42,22 +42,22 @@ Reusable gravity or density components can instead subtype `AbstractGravityModel
 
 ## Model Types
 
-```@docs
-ACES.AbstractEnvironmentModel
-ACES.AbstractGravityModel
-ACES.AbstractDensityModel
-ACES.Environment
-ACES.UniformGravity
-ACES.ConstantDensity
-ACES.ExponentialDensity
-ACES.NASAMetricAtmosphere
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.AbstractEnvironmentModel` | Abstract interface for complete environment models. |
+| `ACES.AbstractGravityModel` | Abstract interface for gravity models. |
+| `ACES.AbstractDensityModel` | Abstract interface for atmospheric-density models. |
+| `ACES.Environment` | Compose gravity and density models for an NED frame whose origin is at MSL altitude `h0`. |
+| `ACES.UniformGravity` | Uniform positive-down gravitational acceleration in the NED frame. |
+| `ACES.ConstantDensity` | Constant air density. |
+| `ACES.ExponentialDensity` | Exponential atmospheric density model referenced to altitude `h0`. |
+| `ACES.NASAMetricAtmosphere` | NASA Glenn metric standard atmosphere model. |
 
 ## Evaluation API
 
-```@docs
-ACES.altitude
-ACES.gravity
-ACES.density
-ACES.environment
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.altitude` | Return altitude above mean sea level from an NED position. |
+| `ACES.gravity` | Evaluate gravity at an inertial position. |
+| `ACES.density` | Evaluate density at an altitude or, for a complete environment, an inertial position. |
+| `ACES.environment` | Return `(g=..., ρ=...)` at inertial position `s`, without explicit time dependence. |

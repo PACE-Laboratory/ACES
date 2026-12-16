@@ -4,17 +4,18 @@ ACES (Aircraft Control and Estimation Simulator) is a common mathematical framew
 
 ## Sources of truth
 
-- The shared `NOTATION.md` and applicable files in `theory/` are the canonical sources for mathematical definitions, assumptions, equations, conventions, and invariants. Read them before changing a mathematical model, numerical implementation, state layout, or subsystem interface. Include the theory governing the coupled simulation when relevant.
+- The shared `NOTATION.md` and applicable files in `docs/theory/` are the canonical sources for mathematical definitions, assumptions, equations, conventions, and invariants. Read them before changing a mathematical model, numerical implementation, state layout, or subsystem interface. Include the theory governing the coupled simulation when relevant.
 - The Julia implementation and its tests are the secondary reference for existing behavior, particularly when implementing corresponding MATLAB functionality. They do not override the theory.
 - Each implementation's `CODE.md` files document its own architecture, interfaces, and usage. Keep them synchronized with observable implementation changes. Do not treat language-specific implementation choices as shared mathematical requirements.
 - Report inconsistencies among theory, notation, code, documentation, and tests rather than silently resolving them. Do not infer missing mathematical conventions from common aerospace practice.
 
 ## Repository boundaries
 
-- `theory/`: shared, language-independent mathematical specification.
+- `docs/theory/`: shared, language-independent mathematical specification.
+- `docs/design/`: shared software architecture, model design, subsystem composition, and user-facing modeling interfaces.
 - `julia/`: Julia package, implementation documentation, tests, and examples.
 - `matlab/`: MATLAB package, implementation, documentation, tests, and examples.
-- `docs/`: shared documentation site and build tooling.
+- `docs/`: Zensical project, home page, assets, and build tooling.
 - `verification/`: shared mathematical verification cases, when available.
 
 Follow the applicable nested `AGENTS.md` for language-specific development. Shared mathematical authority and repository-wide rules remain applicable. If inherited instructions refer to obsolete paths or conflict with the shared specification, report the inconsistency.
@@ -32,7 +33,9 @@ Follow the applicable nested `AGENTS.md` for language-specific development. Shar
 - Maintain one canonical theory and notation reference. Do not duplicate theory in language-specific documentation; link to the applicable shared source.
 - Update affected implementation documentation in the same change as the code. Public interfaces, dimensions, conventions, assumptions, and examples must agree with the implementation and theory.
 - Keep Markdown prose paragraphs on one physical line. Preserve mathematical notation and equation layout unless correctness requires a change. Use meaningful LaTeX alignment for multiline equations; do not add sentence punctuation to display equations.
-- Follow the established shared documentation build and formatting conventions. Edit canonical sources, not generated pages or build output. Build and check affected documentation when tooling is available.
+- Write Markdown links relative to the canonical source file. Use `$...$` for inline math and `$$...$$` on separate lines for display math, with a blank line before and after each display.
+- Keep language-specific `CODE.md` files beside the source. When adding pages, check the source patterns and navigation in `zensical.toml` (`docs/zensical.toml` links to it). Document only implemented capabilities.
+- Follow the [build instructions](README.md#documentation) to run `zensical build --clean --strict` from `docs/`. Check navigation, math, links, and edit destinations. Do not edit or commit `.cache/` or `docs/site/`.
 
 ## Verification
 

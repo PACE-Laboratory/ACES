@@ -133,9 +133,11 @@ The same pattern applies to custom wind, actuator, measurement, estimator, contr
 
 ## Documentation
 
-The shared [notation reference](../NOTATION.md) and [theory](../theory/) define the canonical mathematics and simulation contracts for both implementations. Julia-specific implementation and API documentation lives in the `CODE.md` files beside the corresponding source files and in public docstrings.
+The shared [notation reference](../NOTATION.md) and [simulation theory](../docs/theory/simulation.md) define the canonical mathematics and simulation contracts for both implementations. See [model design](../docs/design/architecture.md) for subsystem composition. Julia-specific implementation and API documentation lives in the `CODE.md` files beside the corresponding source files and in public docstrings.
 
-The [ACES documentation site](https://pace-laboratory.github.io/ACES/dev/) provides project documentation. During the repository transition, the published site may still reflect the previous Julia-only layout. See the shared [documentation directory](../docs/) for the applicable website build instructions.
+Start with [simulation assembly](src/CODE.md) or go directly to [rigid-body dynamics](src/models/rigid_body/CODE.md), [environment](src/models/environment/CODE.md), [wind](src/models/wind/CODE.md), [aerodynamics](src/models/aerodynamics/CODE.md), [actuators](src/models/actuators/CODE.md), [estimation](src/models/estimation/CODE.md), or [control](src/models/control/CODE.md).
+
+See the [ACES documentation site](https://pace-laboratory.github.io/ACES/) or the [local build instructions](../README.md#documentation).
 
 ## Testing
 
@@ -147,4 +149,4 @@ julia --project=. -e 'using Pkg; Pkg.test()'
 
 ## License
 
-ACES is distributed under the GNU General Public License, version 3. See [LICENSE](../LICENSE) for the full terms.
+ACES is distributed under the BSD 3-Clause license. See [LICENSE](../LICENSE) for the full terms.

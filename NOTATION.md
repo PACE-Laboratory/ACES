@@ -1,9 +1,9 @@
-# [Notation and Variable Names](@id notation)
+# Notation and Variable Names
 
 ## Usage Rules
-- This file is the canonical source for mathematical symbols and Julia identifiers.
-- Source code should use the listed Julia identifier.
-- ASCII fallbacks should be used only where Unicode identifiers are impractical.
+
+- This file is the canonical source for mathematical symbols and their corresponding identifiers.
+- Use the column for the relevant language. The tables describe notation. Consult the [Julia](julia/src/CODE.md) and [MATLAB](matlab/src/CODE.md) references for implemented interfaces.
 - New public variables and mathematical operators must be added to this file.
 - Definitions must state the coordinate frame whenever it is not unambiguous.
 - Local module documentation should link to this file rather than duplicate entries.
@@ -31,17 +31,19 @@ coordinates = attitude_coordinates([0.2, -0.1, 0.3])
 
 Unqualified calls remain appropriate when no local binding shadows the function. Property access such as `state.R_IB` does not introduce a local binding named `R_IB` and therefore does not shadow the function.
 
-## Notation and Variable Names
+## Reference tables
 
 ### Mathematical Symbols and Operators
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $\mathbb{I}$ | `I` | `I` | Implied | Identity matrix |
 | $\bm{S}(\cdot)$ | `cpem()` | `cpem()` | $\mathbb{R}^3 \to \mathfrak{so}(3)$ | Cross product equivalent matrix (hat map) |
 | $\bm{S}^{-1}(\cdot)$ | `cpeminv()` | `cpeminv()` | $\mathfrak{so}(3) \to \mathbb{R}^3$ | Inverse map of the cross product equivalent matrix (vee map) |
 
 ### General Simulation Variables
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $t$ | `t` | `t` | 1 | Time |
 | $\bm{x}$ | `x` | `x` | $n_x$ (`n_x`) | Simulation (extended) state vector |
@@ -50,7 +52,8 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 | $m_x$ | `noise_dimension(model)` | `noise_dimension(model)` | 1 | Total number of independent Wiener-process inputs |
 
 ### Rigid-Body Dynamics
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $m$ | `m` | `m` | 1 | Aircraft mass |
 | $\bm{I}$ | `𝐈` | `MoI` | 3 × 3 | Aircraft moment of inertia matrix |
@@ -74,7 +77,8 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 | $\bm{x}_\mathrm{rb}$ | `x_rb` | `x_rb` | $n_\mathrm{rb}$ (`n_rb`) | Rigid body state vector |
 
 ### Wind Model
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $\bm{W}$ | `W` | `W` | $\mathbb{R}^3 \times \mathbb{R} \to \mathbb{R}^3$ | Wind vector field |
 | $\bm{w}$ | `w` | `w` | 3 | Apparent wind velocity |
@@ -97,7 +101,8 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 | $\bm{\xi}_w$ | `ξ_w` | `xi_w` | 6 | Unit-variance continuous-time white-noise input to a wind shaping filter |
 
 ### Aerodynamic Model
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $\bm{F}$ | `F` | `F` | 3 | Simulated aerodynamic force in the body frame |
 | $\bm{M}$ | `M` | `M` | 3 | Simulated aerodynamic moment about the center of gravity in the body frame |
@@ -121,7 +126,8 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 | $\beta$ | `β` | `beta` | 1 | Sideslip angle |
 
 ### Actuator Model
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $\bm{f}_{act}$ | `f_act` | `f_act` | $(\cdot) \to \mathbb{R}^{n_\mathrm{act}}$ | Actuator dynamics vector field |
 | $\bm{x}_\mathrm{act}$ | `x_act` | `x_act` | $n_\mathrm{act}$ (`n_act`) | Actuator dynamical system state |
@@ -130,7 +136,8 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 | $\bm{h}_\mathrm{act}$ | `h_act` | `h_act` | $(\cdot) \to \mathbb{R}^{p_\mathrm{act}}$ | Actuator output map |
 
 ### Control Model
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $\bm{x}_\mathrm{ctrl}$ | `x_ctrl` | `x_ctrl` | $n_\mathrm{ctrl}$ (`n_ctrl`) | Controller state |
 | $\bm{f}_\mathrm{ctrl}$ | `f_ctrl` | `f_ctrl` | $(\cdot) \to \mathbb{R}^{n_\mathrm{ctrl}}$ | Controller dynamics vector field |
@@ -146,7 +153,8 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 | $\bm{A}_\mathrm{ctrl},\bm{B}_\mathrm{ctrl},\bm{C}_\mathrm{ctrl},\bm{D}_\mathrm{ctrl}$ | `A_ctrl`, `B_ctrl`, `C_ctrl`, `D_ctrl` | Same as Julia | Compatible | State space matrices of a linear dynamic output feedback controller |
 
 ### Estimation Model
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $\bm{x}_\mathrm{meas}$ | `x_meas` | `x_meas` | $n_\mathrm{meas}$ (`n_meas`) | Measurement model state |
 | $\bm{y}_\mathrm{meas}$ | `y_meas` | `y_meas` | $p_\mathrm{meas}$ (`p_meas`) | Measurement model output |
@@ -160,7 +168,8 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 | $\bm{h}_\mathrm{est}$ | `h_est` | `h_est` | $(\cdot) \to \mathbb{R}^{p_\mathrm{est}}$ | Estimator output map used by the simulation |
 
 ### Environment Model
-| Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $h$ | `h` | `h` | 1 | Altitude above mean sea level |
 | $h_0$ | `h0` | `h0` | 1 | Altitude above mean sea level of the NED-frame origin |

@@ -1,6 +1,6 @@
 # Julia Code: Aerodynamics
 
-This page documents nominal aerodynamic models, stochastic load residuals, and derived fixed-wing air data. See the [aerodynamics theory](../theory/aerodynamics.md) for the force, moment, and residual equations.
+This page documents nominal aerodynamic models, stochastic load residuals, and derived fixed-wing air data. See the [aerodynamics theory](../../../../docs/theory/aerodynamics.md) for the force, moment, and residual equations.
 
 The model types and `fixed_wing_air_data` are exported. The evaluation and extension interfaces `F_model`, `M_model`, `h_model`, `f_aero`, `f_res`, `σ_res`, `h_res`, and `aerodynamic_loads` are public but unexported. Use `ACES.` qualification or import individual names explicitly.
 
@@ -51,30 +51,30 @@ To migrate a custom residual from the former `g_res` interface, implement `h_res
 
 ## Model Types
 
-```@docs
-ACES.AbstractAerodynamicModel
-ACES.AbstractAerodynamicResidualModel
-ACES.Aerodynamics
-ACES.QuasiSteadyAerodynamics
-ACES.NoAerodynamicResidual
-ACES.LinearAerodynamicResidual
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.AbstractAerodynamicModel` | Abstract interface for nominal aerodynamic models. |
+| `ACES.AbstractAerodynamicResidualModel` | Abstract interface for stochastic aerodynamic-residual models. |
+| `ACES.Aerodynamics` | Nominal and residual aerodynamic models evaluated as one subsystem. |
+| `ACES.QuasiSteadyAerodynamics` | Stateless nominal aerodynamic force and moment functions. |
+| `ACES.NoAerodynamicResidual` | Aerodynamic residual with no state or noise and six zero load components. |
+| `ACES.LinearAerodynamicResidual` | Linear stochastic aerodynamic residual with drift `A_res*x_res`, diffusion `L_res`, and load output `G_res*x_res`. |
 
 ## Nominal and Residual Interfaces
 
-```@docs
-ACES.F_model
-ACES.M_model
-ACES.h_model
-ACES.f_aero
-ACES.f_res
-ACES.σ_res
-ACES.h_res
-ACES.aerodynamic_loads
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.F_model` | Evaluate nominal body-frame aerodynamic force. |
+| `ACES.M_model` | Evaluate nominal body-frame aerodynamic moment. |
+| `ACES.h_model` | Return the nominal body-frame six-vector `[F_model; M_model]`. |
+| `ACES.f_aero` | Evaluate unsteady-aerodynamics state drift. |
+| `ACES.f_res` | Evaluate aerodynamic-residual state drift. |
+| `ACES.σ_res` | Evaluate aerodynamic-residual diffusion. |
+| `ACES.h_res` | Return the body-frame load correction `[ΔF; ΔM]` as a six-vector. |
+| `ACES.aerodynamic_loads` | Add the six-vectors from `h_model` and `h_res` and return the simulated body-frame loads as a named tuple `(F, M)` of three-vectors. |
 
 ## Derived Air Data
 
-```@docs
-ACES.fixed_wing_air_data
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.fixed_wing_air_data` | Return airspeed `V`, angle of attack `α`, and sideslip angle `β`. |

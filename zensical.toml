@@ -1,0 +1,94 @@
+[project]
+site_name = "ACES"
+site_description = "Aircraft Control and Estimation Simulator"
+site_url = "https://pace-laboratory.github.io/ACES/"
+repo_url = "https://github.com/PACE-Laboratory/ACES"
+repo_name = "PACE-Laboratory/ACES"
+edit_uri = "edit/main"
+# Use repository paths for Markdown links, live reload and GitHub edit links.
+docs_dir = "."
+site_dir = "docs/site"
+exclude_docs = """
+*
+!/README.md
+!/NOTATION.md
+!/LICENSE
+!docs/index.md
+!docs/theory/*.md
+!docs/design/*.md
+!docs/assets/*
+!julia/README.md
+!matlab/README.md
+!julia/src/**/CODE.md
+!matlab/src/**/CODE.md
+"""
+extra_javascript = [
+    "docs/assets/mathjax.js",
+    "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js",
+]
+
+nav = [
+    { Home = [
+        { Overview = "README.md" },
+        { "Documentation Guide" = "docs/index.md" },
+    ] },
+    { Notation = "NOTATION.md" },
+    { Theory = [
+        { Simulation = "docs/theory/simulation.md" },
+        { "Rigid-Body Dynamics" = "docs/theory/rigid-body.md" },
+        { Environment = "docs/theory/environment.md" },
+        { Wind = "docs/theory/wind.md" },
+        { Aerodynamics = "docs/theory/aerodynamics.md" },
+        { Actuators = "docs/theory/actuators.md" },
+        { Estimation = "docs/theory/estimation.md" },
+        { Control = "docs/theory/control.md" },
+    ] },
+    { "Model Design" = "docs/design/architecture.md" },
+    { Julia = [
+        { "Getting Started" = "julia/README.md" },
+        { "Simulation Assembly" = "julia/src/CODE.md" },
+        { "Rigid-Body Dynamics" = "julia/src/models/rigid_body/CODE.md" },
+        { Environment = "julia/src/models/environment/CODE.md" },
+        { Wind = "julia/src/models/wind/CODE.md" },
+        { Aerodynamics = "julia/src/models/aerodynamics/CODE.md" },
+        { Actuators = "julia/src/models/actuators/CODE.md" },
+        { "Measurement and Estimation" = "julia/src/models/estimation/CODE.md" },
+        { Control = "julia/src/models/control/CODE.md" },
+    ] },
+    { MATLAB = [
+        { "Getting Started" = "matlab/README.md" },
+        { "Aircraft Model and State Layout" = "matlab/src/CODE.md" },
+    ] },
+]
+
+[project.theme]
+logo = "docs/assets/logo.png"
+favicon = "docs/assets/logo.png"
+features = ["navigation.tabs", "navigation.footer", "content.action.edit", "content.code.copy"]
+
+[project.markdown_extensions.pymdownx.arithmatex]
+generic = true
+tex_inline_wrap = ["$", "$"]
+tex_block_wrap = ["$$", "$$"]
+
+# Keep links to the original site paths working.
+[project.plugins.redirects.redirect_maps]
+"notation.md" = "NOTATION.md"
+"theory/simulation.md" = "docs/theory/simulation.md"
+"theory/rigid-body.md" = "docs/theory/rigid-body.md"
+"theory/environment.md" = "docs/theory/environment.md"
+"theory/wind.md" = "docs/theory/wind.md"
+"theory/aerodynamics.md" = "docs/theory/aerodynamics.md"
+"theory/actuators.md" = "docs/theory/actuators.md"
+"theory/estimation.md" = "docs/theory/estimation.md"
+"theory/control.md" = "docs/theory/control.md"
+"design/architecture.md" = "docs/design/architecture.md"
+"julia/simulation.md" = "julia/src/CODE.md"
+"julia/rigid-body.md" = "julia/src/models/rigid_body/CODE.md"
+"julia/environment.md" = "julia/src/models/environment/CODE.md"
+"julia/wind.md" = "julia/src/models/wind/CODE.md"
+"julia/aerodynamics.md" = "julia/src/models/aerodynamics/CODE.md"
+"julia/actuators.md" = "julia/src/models/actuators/CODE.md"
+"julia/estimation.md" = "julia/src/models/estimation/CODE.md"
+"julia/control.md" = "julia/src/models/control/CODE.md"
+"matlab/aircraft-model.md" = "matlab/src/CODE.md"

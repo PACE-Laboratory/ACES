@@ -1,6 +1,6 @@
 # Julia Code: Wind
 
-This page documents deterministic wind fields, stochastic shaping filters, and the wind triangle. See the [wind theory](../theory/wind.md) for frame conventions and the generalized wind definition.
+This page documents deterministic wind fields, stochastic shaping filters, and the wind triangle. See the [wind theory](../../../../docs/theory/wind.md) for frame conventions and the generalized wind definition.
 
 The model types are exported. The evaluation and extension interfaces `f_w`, `σ_w`, and `h_w`, and the utilities `wind_triangle`, `body_wind_gradient`, `wind_angular_velocity`, and `fixed_wing_angular_velocity`, are public but unexported. Use `ACES.` qualification or import individual names explicitly, including callbacks such as `ACES.wind_angular_velocity` passed to `FrozenWindField`.
 
@@ -39,26 +39,26 @@ ACES.h_w(model::MyWind, x_w, x_rb, t) = ...
 
 ## Model Types
 
-```@docs
-ACES.AbstractWindModel
-ACES.ConstantWind
-ACES.FrozenWindField
-ACES.ShapingFilterWind
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.AbstractWindModel` | Abstract interface for wind models. |
+| `ACES.ConstantWind` | Spatially uniform and stationary generalized wind velocity. |
+| `ACES.FrozenWindField` | Analytic or numerical frozen wind field and its inertial-frame spatial gradient. |
+| `ACES.ShapingFilterWind` | Continuous-time stochastic wind shaping filter. |
 
 ## Wind Interface
 
-```@docs
-ACES.f_w
-ACES.σ_w
-ACES.h_w
-ACES.wind_triangle
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.f_w` | Evaluate wind-model drift `f_w`. |
+| `ACES.σ_w` | Evaluate wind-model diffusion `σ_w`. |
+| `ACES.h_w` | Evaluate generalized wind output `h_w = [w; ω_w]`. |
+| `ACES.wind_triangle` | Return body-frame air-relative translational and angular velocities. |
 
 ## Gradient Utilities
 
-```@docs
-ACES.body_wind_gradient
-ACES.wind_angular_velocity
-ACES.fixed_wing_angular_velocity
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.body_wind_gradient` | Transform an inertial-frame wind gradient into the body frame. |
+| `ACES.wind_angular_velocity` | Return angular wind from the skew-symmetric part of a body-frame gradient. |
+| `ACES.fixed_wing_angular_velocity` | Return the fixed-wing apparent angular-wind approximation. |

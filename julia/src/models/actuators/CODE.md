@@ -1,6 +1,6 @@
 # Julia Code: Actuators
 
-This page documents ideal, first-order, and custom actuator models. See the [actuator theory](../theory/actuators.md) for the equations and the [controller interface](control.md#Defining-a-Custom-Controller) for the signal-order contract.
+This page documents ideal, first-order, and custom actuator models. See the [actuator theory](../../../../docs/theory/actuators.md) for the equations and the [controller interface](../control/CODE.md#defining-a-custom-controller) for the signal-order contract.
 
 The model types are exported. The evaluation and extension interfaces `actuator_direct_feedthrough`, `f_act`, and `h_act` are public but unexported; use `ACES.` qualification or import individual names explicitly.
 
@@ -38,16 +38,16 @@ ACES.h_act(model::MyActuator, x_act, v_r, ω_r, u) = ...
 
 ## Model Types and Causality Trait
 
-```@docs
-ACES.AbstractActuatorModel
-ACES.DirectActuator
-ACES.FirstOrderActuator
-ACES.actuator_direct_feedthrough
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.AbstractActuatorModel` | Abstract interface for actuator models. |
+| `ACES.DirectActuator` | Ideal actuator model with no state and direct feedthrough `δ = u`. |
+| `ACES.FirstOrderActuator` | Independent first-order actuator channels with positive time constants. |
+| `ACES.actuator_direct_feedthrough` | Return `true` when `h_act` depends on the current control input `u`. |
 
 ## Actuator Interface
 
-```@docs
-ACES.f_act
-ACES.h_act
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.f_act` | Evaluate actuator state drift `f_act`. |
+| `ACES.h_act` | Evaluate physical actuator output `h_act`. |

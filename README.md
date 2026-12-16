@@ -6,6 +6,8 @@ The framework describes the interconnection of rigid body, environment, wind, ae
 
 ACES is under active development. Public interfaces and supported capabilities may change before stable releases. The Julia implementation is the existing implementation; MATLAB is being developed incrementally.
 
+See the [documentation guide](docs/index.md) for quick starts and links to the theory and implementation of each subsystem.
+
 ## Implementations
 
 | Implementation | Documentation |
@@ -17,7 +19,7 @@ The implementations are independent and do not require one another at runtime. C
 
 ## Theory and notation
 
-The shared [notation reference](NOTATION.md) and [theory](theory/) define the canonical mathematical symbols, governing equations, assumptions, subsystem contracts, and simulation assembly conventions. They are authoritative for both implementations. Language-specific implementation documentation describes how those mathematical models are realized in code.
+The shared [notation reference](NOTATION.md) and [simulation theory](docs/theory/simulation.md) define the canonical mathematical symbols, governing equations, assumptions, subsystem contracts, and simulation assembly conventions. They are authoritative for both implementations. Language-specific implementation documentation describes how those mathematical models are realized in code.
 
 ## Repository organization
 
@@ -27,11 +29,13 @@ ACES/
 ├── README.md
 ├── LICENSE
 ├── NOTATION.md     # Canonical notation
-├── theory/         # Shared mathematical specification
+├── zensical.toml   # Shared website configuration
 ├── julia/          # Julia package and documentation
 ├── matlab/         # MATLAB implementation and documentation
 ├── verification/   # Shared verification cases (as developed)
-└── docs/           # Documentation website and build tooling
+└── docs/           # Website pages, assets, and dependencies
+    ├── theory/     # Shared mathematical specification
+    └── design/     # Architecture, composition, and modeling interfaces
 ```
 
 ## Development and verification
@@ -40,11 +44,33 @@ Each implementation maintains its own source code, dependencies, tests, and exam
 
 Reusable baseline models belong in ACES. Aircraft-specific models, experimental data, controller tuning, and visualization normally belong in downstream aircraft projects.
 
-See [AGENTS.md](AGENTS.md) and the applicable implementation instructions for development conventions. Refer to the implementation documentation for test and execution commands.
+See [AGENTS.md](https://github.com/PACE-Laboratory/ACES/blob/main/AGENTS.md) and the applicable implementation instructions for development conventions. Refer to the implementation documentation for test and execution commands.
 
 ## Documentation
 
-The [ACES documentation site](https://pace-laboratory.github.io/ACES/dev/) contains the project documentation. During the repository transition, the published site may continue to reflect the Julia implementation. The shared theory and notation in this repository remain the authoritative sources.
+The [architecture and model design overview](docs/design/architecture.md) explains how subsystems fit together. Implementation details live beside the source in each language's `CODE.md` files. Start with [Julia simulation assembly](julia/src/CODE.md) or the [MATLAB aircraft model](matlab/src/CODE.md).
+
+To build the [ACES documentation site](https://pace-laboratory.github.io/ACES/), set up a Python 3.12 environment once from the repository root. The site requires neither Julia nor MATLAB.
+
+```sh
+cd docs
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+With the environment active, run either command from `docs/`.
+
+```sh
+zensical build
+zensical serve
+```
+
+The build writes to `docs/site/`. The preview at [localhost:8000](http://localhost:8000/) reloads when the source files change. MathJax loads from jsDelivr in the browser.
+
+Edit Markdown in place and write links relative to each source file. Use `$...$` for inline math and `$$...$$` for display math. The symlink `docs/zensical.toml` points to the repository configuration so Zensical can read [notation](NOTATION.md), shared pages, and the language-specific README and `CODE.md` files directly. On a checkout without symlink support, run the same commands from the repository root.
+
+The Documentation workflow checks pull requests and publishes the site from `main`. The repository’s Pages deployment source must be **GitHub Actions**.
 
 ## License
 

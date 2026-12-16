@@ -1,6 +1,6 @@
 # Julia Code: Control
 
-This page documents static, dynamic, and function-defined controllers. See the [control theory](../theory/control.md) for the controller equations and the [simulation signal-flow diagram](../theory/simulation.md#Subsystem-Interconnection-and-Causality) for the connections between subsystems.
+This page documents static, dynamic, and function-defined controllers. See the [control theory](../../../../docs/theory/control.md) for the controller equations and the [simulation signal-flow diagram](../../../../docs/theory/simulation.md#subsystem-interconnection-and-causality) for the connections between subsystems.
 
 The model types are exported. The evaluation and extension interfaces `f_ctrl` and `h_ctrl` are public but unexported; use `ACES.` qualification or import individual names explicitly.
 
@@ -50,16 +50,16 @@ ACES supplies an unavailable-signal sentinel when an argument must be ignored, s
 
 ## Controller Models
 
-```@docs
-ACES.AbstractController
-ACES.LinearStateFeedback
-ACES.LinearOutputFeedback
-ACES.FunctionController
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.AbstractController` | Abstract interface for feedback controllers. |
+| `ACES.LinearStateFeedback` | Linear static feedback `u = u_ref - K*(xhat - x_ref)`. |
+| `ACES.LinearOutputFeedback` | Linear dynamic output-feedback controller. |
+| `ACES.FunctionController` | General controller defined by user-supplied dynamics and output callables. |
 
 ## Controller Interface
 
-```@docs
-ACES.f_ctrl
-ACES.h_ctrl
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.f_ctrl` | Evaluate controller state drift `f_ctrl`. |
+| `ACES.h_ctrl` | Evaluate control input `h_ctrl`. |

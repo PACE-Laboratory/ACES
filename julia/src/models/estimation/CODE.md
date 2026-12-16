@@ -1,6 +1,6 @@
 # Julia Code: Measurement and Estimation
 
-This page documents measurement-process and estimator models. See the [estimation theory](../theory/estimation.md) for the continuous-time measurement and estimator equations.
+This page documents measurement-process and estimator models. See the [estimation theory](../../../../docs/theory/estimation.md) for the continuous-time measurement and estimator equations.
 
 The model types are exported. The evaluation and extension interfaces `f_meas`, `σ_meas`, `h_meas`, `f_est`, and `h_est` are public but unexported; use `ACES.` qualification or import individual names explicitly.
 
@@ -48,21 +48,21 @@ All measurement and estimator methods receive the complete extended state `x`. I
 
 ## Measurement Models and Interface
 
-```@docs
-ACES.AbstractMeasurementModel
-ACES.IdealMeasurement
-ACES.OrnsteinUhlenbeckMeasurement
-ACES.f_meas
-ACES.σ_meas
-ACES.h_meas
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.AbstractMeasurementModel` | Abstract interface for measurement models. |
+| `ACES.IdealMeasurement` | Stateless, deterministic measurement `y_meas = h(x, t)`. |
+| `ACES.OrnsteinUhlenbeckMeasurement` | Ornstein-Uhlenbeck colored measurement disturbance added to `h(x, t)`. |
+| `ACES.f_meas` | Evaluate measurement-model drift `f_meas`. |
+| `ACES.σ_meas` | Evaluate measurement-model diffusion `σ_meas`. |
+| `ACES.h_meas` | Evaluate measurement-model output `h_meas`. |
 
 ## Estimator Models and Interface
 
-```@docs
-ACES.AbstractEstimator
-ACES.IdentityEstimator
-ACES.FunctionEstimator
-ACES.f_est
-ACES.h_est
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.AbstractEstimator` | Abstract interface for state estimators. |
+| `ACES.IdentityEstimator` | Estimator that directly reports the current measurement. |
+| `ACES.FunctionEstimator` | General estimator with user-supplied callables `f(x_est, y_meas, x, t)` and `h(x_est, y_meas, x, t)`. |
+| `ACES.f_est` | Evaluate estimator state drift `f_est`. |
+| `ACES.h_est` | Evaluate extended state estimate `h_est`. |

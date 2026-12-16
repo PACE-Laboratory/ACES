@@ -1,5 +1,5 @@
 function [layout, numNoiseInputs] = stateLayout(model)
-%STATELAYOUT Build one-based indices in the order defined in theory/simulation.md.
+%STATELAYOUT Build one-based indices in the order defined in docs/theory/simulation.md.
 %   The aircraft constructor stores the results in model.Layout and
 %   model.NumNoiseInputs. Stateless subsystems have index set [].
 

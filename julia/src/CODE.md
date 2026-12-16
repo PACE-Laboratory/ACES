@@ -1,10 +1,8 @@
 # Julia Code: Simulation Assembly
 
-This page documents the Julia interface that combines subsystem models into a simulation. See the [simulation assembly theory](../theory/simulation.md) for the state ordering, signal dependencies, and assembled ODE/SDE equations.
+This page documents the Julia interface that combines subsystem models into a simulation. See the [simulation assembly theory](../../docs/theory/simulation.md) for the state ordering, signal dependencies, and assembled ODE/SDE equations.
 
-```@docs
-ACES
-```
+Use Julia help (for example, `?ACES.simulate`) for the docstrings and method signatures of the installed version.
 
 ## Exports and Qualified Interfaces
 
@@ -12,7 +10,7 @@ ACES
 
 Low-level interfaces are declared `public` without being exported. Call them with `ACES.` or explicitly import the names needed for standalone subsystem evaluation or custom model development. This includes `RealT`, `Vec3`, `Vec4`, `Vec6`, and `Mat3`; rigid-body mathematical operators; environment, wind, aerodynamic, actuator, measurement, estimator, and controller evaluation hooks; and `simulation_drift!` and `simulation_diffusion!`. For example, use `ACES.h_ctrl(...)` to evaluate a controller, `ACES.ℳ(body)` to inspect its generalized mass matrix, or `import ACES: F_model` before extending `F_model` unqualified. Custom models should normally use `import ACES` and qualified method definitions as shown in the subsystem documentation.
 
-Names without an `export` or `public` declaration are implementation details, including solver imports and helpers such as `_controller_actuator_outputs` and `_resolve_measurement`. The documentation build checks all public names, including those that require qualification.
+Names without an `export` or `public` declaration are implementation details, including solver imports and helpers such as `_controller_actuator_outputs` and `_resolve_measurement`.
 
 ## Constructing an Aircraft Model
 
@@ -33,7 +31,7 @@ model = AircraftModel(
 
 Set `actuator=nothing` when the ideal relation `δ = u` should be used without an actuator state. In that configuration, both controller methods must ignore their `δ` argument.
 
-The keyword constructor resolves `IdealMeasurement(:rigid_body)` from this aircraft's `state_layout` during construction, including Euler, quaternion, and custom rigid-body state dimensions. The resulting measurement returns a view of the raw rigid-body coordinates, which consumers must treat as read-only; `IdentityEstimator` returns a copy. Other measurement models and `IdealMeasurement(h)` callbacks pass through unchanged. See the [measurement documentation](estimation.md) for standalone evaluation and aliasing details.
+The keyword constructor resolves `IdealMeasurement(:rigid_body)` from this aircraft's `state_layout` during construction, including Euler, quaternion, and custom rigid-body state dimensions. The resulting measurement returns a view of the raw rigid-body coordinates, which consumers must treat as read-only; `IdentityEstimator` returns a copy. Other measurement models and `IdealMeasurement(h)` callbacks pass through unchanged. See the [measurement documentation](models/estimation/CODE.md) for standalone evaluation and aliasing details.
 
 `simulation_signals(model, x, t)` evaluates the environment through `environment(model.environment, rb_state.s)`, using only the current inertial position. Custom environment models must implement this two-argument interface and return `(g=..., ρ=...)`. Environment outputs have no explicit time dependence; they can change as the aircraft position changes.
 
@@ -76,34 +74,34 @@ Plotting belongs to downstream aircraft projects. ACES has no plotting API or pl
 
 Every stateful subsystem implements `state_dimension`. Stochastic wind, aerodynamic-residual, and measurement models also implement `noise_dimension`. A stateless implementation should return zero and may use `empty_state` for its drift.
 
-```@docs
-ACES.RealT
-ACES.Vec3
-ACES.Vec4
-ACES.Vec6
-ACES.Mat3
-ACES.empty_state
-ACES.state_dimension
-ACES.noise_dimension
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.RealT` | Default floating-point scalar used by ACES constructors. |
+| `ACES.Vec3` | Statically sized three-vector. |
+| `ACES.Vec4` | Statically sized four-vector. |
+| `ACES.Vec6` | Statically sized six-vector. |
+| `ACES.Mat3` | Statically sized 3 × 3 matrix. |
+| `ACES.empty_state` | Return an empty statically sized state vector with scalar type `T`. |
+| `ACES.state_dimension` | Return the number of states of `model`. |
+| `ACES.noise_dimension` | Return the number of independent Wiener process inputs carried by `model`. |
 
 ## Composition and State API
 
-```@docs
-ACES.AircraftModel
-ACES.StateLayout
-ACES.state_layout
-ACES.state_components
-ACES.initial_state
-ACES.simulation_signals
-ACES.validate
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.AircraftModel` | Concrete selection of every subsystem used by one simulation. |
+| `ACES.StateLayout` | Ranges identifying each subsystem inside the flat simulation state `x`. |
+| `ACES.state_layout` | Return the canonical flat-state layout implied by an `AircraftModel`. |
+| `ACES.state_components` | Return non-copying, named views of every subsystem state in `x`. |
+| `ACES.initial_state` | Assemble subsystem initial conditions in the canonical flat-state order. |
+| `ACES.simulation_signals` | Evaluate derived environment, wind, actuator, estimation, control, and aerodynamic signals at one simulation state and time. |
+| `ACES.validate` | Preflight an assembled aircraft model at initial state `x0` and time `t`. |
 
 ## Numerical Problem API
 
-```@docs
-ACES.simulation_drift!
-ACES.simulation_diffusion!
-ACES.simulation_problem
-ACES.simulate
-```
+| Interface | Purpose |
+| --- | --- |
+| `ACES.simulation_drift!` | In-place drift function used by `ODEProblem` and `SDEProblem`. |
+| `ACES.simulation_diffusion!` | In-place block diffusion function used by `SDEProblem`. |
+| `ACES.simulation_problem` | Construct an `ODEProblem` when all selected models are deterministic, or a general-noise `SDEProblem` when any wind, residual, or measurement model has nonzero diffusion dimension. |
+| `ACES.simulate` | Build and solve the appropriate SciML problem. |

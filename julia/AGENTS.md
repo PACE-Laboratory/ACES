@@ -14,7 +14,7 @@ Before finishing a code change, run the narrowest relevant tests and then the co
 
 ## Theory and implementation documentation
 
-- Read `../NOTATION.md`, the applicable shared theory in `../theory/`, and any relevant simulation-assembly theory before modifying mathematical models, numerical implementations, state layouts, or subsystem interfaces.
+- Read `../NOTATION.md`, the applicable shared theory in `../docs/theory/`, and any relevant simulation-assembly theory before modifying mathematical models, numerical implementations, state layouts, or subsystem interfaces.
 - Read the nearest applicable `CODE.md` before modifying Julia source. These files are the canonical Julia implementation and API documentation; keep them beside their corresponding source files.
 - Update affected `CODE.md` files in the same change as any observable changes to public types, functions, arguments, return values, state layouts, interface contracts, behavior, examples, or architectural relationships. Internal refactoring does not require a documentation edit if the documented behavior remains valid.
 - Leave shared theory unchanged for implementation-only changes. For requested mathematical changes, update the applicable theory, affected Julia implementation, documentation, and tests together; follow the root instructions regarding effects on MATLAB and out-of-scope work.
@@ -33,6 +33,6 @@ Before finishing a code change, run the narrowest relevant tests and then the co
 
 ## Documentation build and formatting
 
-The shared website and its build tooling belong in `../docs/`. Follow its established build instructions; do not assume the former Julia-local Documenter layout remains available. If Documenter.jl is retained for Julia API generation, maintain its public-docstring coverage and resolve applicable warnings and references.
+The shared Zensical project in `../docs/` publishes this implementation’s README and local `CODE.md` files. Follow the [shared build instructions](../README.md#documentation). Keep the API tables in sync with public names and Julia docstrings. The site build does not load Julia or check docstring coverage.
 
-Follow the root Markdown conventions and the active documentation renderer's syntax. Preserve existing equation layout, keep display equations on one physical line when readable (normally up to 200 characters), and use semantic alignment rather than arbitrary line wrapping. Do not edit generated pages or commit build output. Build and check affected documentation before finishing; report unavailable tooling or unresolved errors.
+Follow the root Markdown conventions and the active documentation renderer's syntax. Preserve existing equation layout, keep short expressions on one physical line between display delimiters, and use semantic alignment rather than arbitrary line wrapping. Do not edit generated pages or commit build output. Build and check affected documentation before finishing; report unavailable tooling or unresolved errors.

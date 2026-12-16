@@ -1,6 +1,6 @@
 # MATLAB aircraft model and state layout
 
-[Simulation theory](../../theory/simulation.md) defines the order of the state blocks and independent noise sources. See the [MATLAB quick start](../README.md#quick-start) for a complete example.
+[Simulation theory](../../docs/theory/simulation.md) defines the order of the state blocks and independent noise sources. See the [MATLAB quick start](../README.md#quick-start) for a complete example.
 
 ## Aircraft composition
 
@@ -8,9 +8,9 @@
 
 | Argument | Stored information |
 | --- | --- |
-| `RigidBody` | Required. Its `NumStates` determines the first block, including for custom [rigid-body coordinates](../../theory/rigid-body.md). |
+| `RigidBody` | Required. Its `NumStates` determines the first block, including for custom [rigid-body coordinates](../../docs/theory/rigid-body.md). |
 | `Environment` | Stateless. It contributes no layout field. |
-| `Aerodynamics`, `Residual` | Separate nominal and residual [aerodynamic models](../../theory/aerodynamics.md). |
+| `Aerodynamics`, `Residual` | Separate nominal and residual [aerodynamic models](../../docs/theory/aerodynamics.md). |
 | `Actuator`, `Estimator`, `Controller`, `Wind`, `Measurement` | Each supplies the dimension of the corresponding state block. |
 
 Supply each state block as a scalar struct or value object with a finite, nonnegative integer `NumStates`. An omitted optional subsystem or an explicit `[]` occupies no indices. A stateless model with `NumStates = 0` is retained, including any other supplied parameters.
