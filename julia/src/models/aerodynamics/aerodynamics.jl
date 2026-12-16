@@ -7,7 +7,7 @@
 # separate aircraft package), subtype AbstractAerodynamicModel, and implement
 # state_dimension, F_model, M_model, and f_aero. A custom stochastic residual
 # similarly subtypes AbstractAerodynamicResidualModel and implements
-# state_dimension, noise_dimension, f_res, σ_res, and g_res. Wrap the selected
+# state_dimension, noise_dimension, f_res, σ_res, and h_res. Wrap the selected
 # instances in `Aerodynamics(nominal, residual)` and pass that to AircraftModel.
 # Only reusable, aircraft-independent formulations should be added to this file.
 
@@ -24,7 +24,7 @@ end
 
 state_dimension(::QuasiSteadyAerodynamics) = 0
 
-"""Aerodynamic residual model with no state, noise, or output."""
+"""Aerodynamic residual with no state or noise and six zero load components."""
 struct NoAerodynamicResidual <: AbstractAerodynamicResidualModel end
 
 state_dimension(::NoAerodynamicResidual) = 0
@@ -38,6 +38,14 @@ struct LinearAerodynamicResidual{T<:Real} <: AbstractAerodynamicResidualModel
     A_res::Matrix{T}
     L_res::Matrix{T}
     G_res::Matrix{T}
+
+    function LinearAerodynamicResidual{T}(A_res, L_res, G_res) where {T<:Real}
+        n = size(A_res, 1)
+        size(A_res, 2) == n || throw(DimensionMismatch("A_res must be square"))
+        size(L_res, 1) == n || throw(DimensionMismatch("L_res must have $n rows"))
+        size(G_res) == (6, n) || throw(DimensionMismatch("G_res must be 6 × $n"))
+        return new{T}(A_res, L_res, G_res)
+    end
 end
 
 function LinearAerodynamicResidual(
@@ -45,20 +53,12 @@ function LinearAerodynamicResidual(
     L_res::AbstractMatrix{<:Real},
     G_res::AbstractMatrix{<:Real},
 )
-    n = size(A_res, 1)
-    size(A_res, 2) == n || throw(DimensionMismatch("A_res must be square"))
-    size(L_res, 1) == n || throw(DimensionMismatch("L_res must have $n rows"))
-    size(G_res) == (6, n) || throw(DimensionMismatch("G_res must be 6 × $n"))
     T = promote_type(
         float(eltype(A_res)),
         float(eltype(L_res)),
         float(eltype(G_res)),
     )
-    return LinearAerodynamicResidual{T}(
-        Matrix{T}(A_res),
-        Matrix{T}(L_res),
-        Matrix{T}(G_res),
-    )
+    return LinearAerodynamicResidual{T}(A_res, L_res, G_res)
 end
 
 state_dimension(model::LinearAerodynamicResidual) = size(model.A_res, 1)
@@ -112,6 +112,21 @@ function M_model(
     M = model.moment(v_r, ω_r, x_aero, δ, ρ)
     length(M) == 3 || throw(DimensionMismatch("M_model must return a three-vector"))
     return M
+end
+
+"""
+    h_model(model, v_r, ω_r, x_aero, δ, ρ)
+
+Return the nominal body-frame six-vector `[F_model; M_model]`. The default
+method stacks the two three-vector outputs. A model that computes both
+loads together can specialize this method directly.
+"""
+function h_model(model::AbstractAerodynamicModel, v_r, ω_r, x_aero, δ, ρ)
+    F = F_model(model, v_r, ω_r, x_aero, δ, ρ)
+    M = M_model(model, v_r, ω_r, x_aero, δ, ρ)
+    F isa AbstractVector && M isa AbstractVector ||
+        throw(DimensionMismatch("F_model and M_model must return vectors"))
+    return vcat(Vec3(F), Vec3(M))
 end
 
 """Evaluate unsteady-aerodynamics state drift."""
@@ -176,8 +191,14 @@ end
     ρ::Real,
 ) = model.L_res
 
-"""Evaluate the 6 × `n_res` aerodynamic-residual output matrix."""
-g_res(
+"""
+    h_res(model, x_res, v_r, ω_r, x_aero, δ, ρ)
+
+Return the body-frame load correction `[ΔF; ΔM]` as a six-vector.
+The output may depend nonlinearly on the residual state and model inputs.
+Only `LinearAerodynamicResidual` assumes the form `G_res * x_res`.
+"""
+function h_res(
     ::NoAerodynamicResidual,
     x_res::AbstractVector{T},
     v_r::AbstractVector,
@@ -185,9 +206,12 @@ g_res(
     x_aero::AbstractVector,
     δ::AbstractVector,
     ρ::Real,
-) where {T} = zeros(T, 6, 0)
+) where {T}
+    isempty(x_res) || throw(DimensionMismatch("the selected residual model has no state"))
+    return zero(Vec6{T})
+end
 
-g_res(
+function h_res(
     model::LinearAerodynamicResidual,
     x_res::AbstractVector,
     v_r::AbstractVector,
@@ -195,7 +219,11 @@ g_res(
     x_aero::AbstractVector,
     δ::AbstractVector,
     ρ::Real,
-) = model.G_res
+)
+    length(x_res) == state_dimension(model) ||
+        throw(DimensionMismatch("x_res has the wrong length"))
+    return model.G_res * x_res
+end
 
 # -----------------------------------------------------------------------------
 # Combined aerodynamic loads
@@ -204,7 +232,8 @@ g_res(
 """
     aerodynamic_loads(model, x_aero, x_res, v_r, ω_r, δ, ρ)
 
-Return simulated body-frame force and moment, including residual loads.
+Add the six-vectors from `h_model` and `h_res` and return the simulated
+body-frame loads as a named tuple `(F, M)` of three-vectors.
 """
 function aerodynamic_loads(
     model::Aerodynamics,
@@ -215,16 +244,14 @@ function aerodynamic_loads(
     δ::AbstractVector,
     ρ::Real,
 )
-    # The nominal and residual models intentionally receive the same flow,
-    # unsteady-state, and actuator context.
-    F = F_model(model.nominal, v_r, ω_r, x_aero, δ, ρ)
-    M = M_model(model.nominal, v_r, ω_r, x_aero, δ, ρ)
-    # g_res is a 6 × n_res map. Its first and last three outputs perturb force
-    # and moment, respectively.
-    residual = g_res(model.residual, x_res, v_r, ω_r, x_aero, δ, ρ) * x_res
-    length(residual) == 6 ||
-        throw(DimensionMismatch("the residual output must have length 6"))
-    return (F=F + residual[1:3], M=M + residual[4:6])
+    y_model = h_model(model.nominal, v_r, ω_r, x_aero, δ, ρ)
+    y_model isa AbstractVector && length(y_model) == 6 ||
+        throw(DimensionMismatch("h_model must return a six-vector"))
+    y_res = h_res(model.residual, x_res, v_r, ω_r, x_aero, δ, ρ)
+    y_res isa AbstractVector && length(y_res) == 6 ||
+        throw(DimensionMismatch("h_res must return a six-vector"))
+    y_aero = Vec6(y_model) + Vec6(y_res)
+    return (F=y_aero[1:3], M=y_aero[4:6])
 end
 
 # -----------------------------------------------------------------------------

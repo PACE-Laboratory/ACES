@@ -47,7 +47,7 @@ public pose_dimension, cpem, cpeminv, L_IB, Ξ, Ω, J_η, f_η, ℳ, f_ν,
 public gravity, density, environment
 public body_wind_gradient, wind_angular_velocity, fixed_wing_angular_velocity,
        wind_triangle, f_w, σ_w, h_w
-public F_model, M_model, f_aero, f_res, σ_res, g_res, aerodynamic_loads
+public F_model, M_model, h_model, f_aero, f_res, σ_res, h_res, aerodynamic_loads
 public actuator_direct_feedthrough, f_act, h_act
 public f_meas, σ_meas, h_meas, f_est, h_est
 public f_ctrl, h_ctrl

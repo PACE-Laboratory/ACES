@@ -255,7 +255,7 @@ end
         LinearAerodynamicResidual(
             reshape([-1.0], 1, 1),
             reshape([0.2], 1, 1),
-            zeros(6, 1),
+            reshape(collect(1.0:6.0), 6, 1),
         ),
     )
     ordered_wind = ShapingFilterWind(
@@ -322,6 +322,9 @@ end
 
     ordered_dx = similar(ordered_x0)
     simulation_drift!(ordered_dx, ordered_x0, ordered_aircraft, 0.0)
+    # Unit mass and inertia, zero gravity and angular rate, zero nominal loads.
+    @test ordered_dx[8:10] == [19.0, 38.0, 57.0]
+    @test ordered_dx[11:13] == [76.0, 95.0, 114.0]
     @test ordered_dx[ordered_layout.aerodynamics] == [-14.0]
     @test ordered_dx[ordered_layout.actuator] == [-28.0]
     @test ordered_dx[ordered_layout.estimator] == [-16.0]

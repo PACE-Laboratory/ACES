@@ -14,7 +14,7 @@ end
     end
     # Extension hooks and mathematical helpers stay supported without entering
     # the caller's namespace. Subsystem tests explicitly import what they use.
-    for name in (:Vec3, :ℳ, :environment, :f_w, :F_model, :h_act, :h_meas,
+    for name in (:Vec3, :ℳ, :environment, :f_w, :F_model, :h_model, :h_res, :h_act, :h_meas,
                  :h_est, :h_ctrl, :simulation_drift!)
         @test Base.ispublic(ACES, name)
         @test !Base.isexported(ACES, name)

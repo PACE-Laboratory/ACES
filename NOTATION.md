@@ -99,19 +99,23 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 ### Aerodynamic Model
 | Mathematical notation | Julia identifier | ASCII fallback | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
-| $\bm{F}$ | `F` | `F` | 3 | Aerodynamic force |
-| $\bm{M}$ | `M` | `M` | 3 | Aerodynamic moment |
-| $\bm{F}_\mathrm{model}$ | `F_model` | `F_model` | $(\cdot) \to \mathbb{R}^3$ | Aerodynamic force model |
-| $\bm{M}_\mathrm{model}$ | `M_model` | `M_model` | $(\cdot) \to \mathbb{R}^3$ | Aerodynamic moment model |
+| $\bm{F}$ | `F` | `F` | 3 | Simulated aerodynamic force in the body frame |
+| $\bm{M}$ | `M` | `M` | 3 | Simulated aerodynamic moment about the center of gravity in the body frame |
+| $\bm{F}_\mathrm{model}$ | `F_model` | `F_model` | $(\cdot) \to \mathbb{R}^3$ | Nominal body-frame force map |
+| $\bm{M}_\mathrm{model}$ | `M_model` | `M_model` | $(\cdot) \to \mathbb{R}^3$ | Nominal body-frame moment map |
+| $\bm{h}_\mathrm{model}$ | `h_model` | `h_model` | $(\cdot) \to \mathbb{R}^6$ | Nominal aerodynamic output map |
+| $\bm{y}_\mathrm{model}$ | `y_model` | `y_model` | 6 | Nominal body-frame loads, force followed by moment |
 | $\bm{x}_\mathrm{aero}$ | `x_aero` | `x_aero` | $n_\mathrm{aero}$ (`n_aero`) | Unsteady aerodynamic model state |
 | $\bm{f}_\mathrm{aero}$ | `f_aero` | `f_aero` | $(\cdot) \to \mathbb{R}^{n_\mathrm{aero}}$ | Unsteady aerodynamic model vector field |
 | $\bm{x}_\mathrm{res}$ | `x_res` | `x_res` | $n_\mathrm{res}$ (`n_res`) | Aerodynamic model residual state |
 | $\bm{W}_\mathrm{res}$ | `W_res` | `W_res` | $m_\mathrm{res}$ (`m_res`) | Wiener process driving the aerodynamic residual model |
-| $\delta \bm{F}$ | `δF` | `delta_F` | 3 | Force model residual |
-| $\delta \bm{M}$ | `δM` | `delta_M` | 3 | Moment model residual |
+| $\Delta\bm{F}$ | `ΔF` | `Delta_F` | 3 | Body-frame force residual |
+| $\Delta\bm{M}$ | `ΔM` | `Delta_M` | 3 | Body-frame moment residual |
 | $\bm{f}_\mathrm{res}$ | `f_res` | `f_res` | $(\cdot) \to \mathbb{R}^{n_\mathrm{res}}$ | Aerodynamic model residual drift vector field |
 | $\bm{\sigma}_\mathrm{res}$ | `σ_res` | `sigma_res` | $(\cdot) \to \mathbb{R}^{n_\mathrm{res} \times m_\mathrm{res}}$ | Aerodynamic model residual diffusion matrix field |
-| $\bm{g}_\mathrm{res}$ | `g_res` | `g_res` | $(\cdot) \to \mathbb{R}^{6 \times n_\mathrm{res}}$ | Output matrix of the aerodynamic residual model |
+| $\bm{h}_\mathrm{res}$ | `h_res` | `h_res` | $(\cdot) \to \mathbb{R}^6$ | Aerodynamic residual output map |
+| $\bm{y}_\mathrm{res}$ | `y_res` | `y_res` | 6 | Body-frame load corrections `[ΔF; ΔM]` |
+| $\bm{y}_\mathrm{aero}$ | `y_aero` | `y_aero` | 6 | Simulated body-frame loads `[F; M] = y_model + y_res` |
 | $V$ | `V` | `V` | 1 | Airspeed |
 | $\alpha$ | `α` | `alpha` | 1 | Angle of attack |
 | $\beta$ | `β` | `beta` | 1 | Sideslip angle |
