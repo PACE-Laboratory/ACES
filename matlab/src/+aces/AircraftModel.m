@@ -4,8 +4,9 @@ classdef AircraftModel
     %   Each state block has a NumStates field or property. Omitted optional
     %   blocks occupy no indices. The environment is always stateless.
     %   Use model.Layout to index a separate state column vector.
+    %   Supply an aces.actuator.ActuatorModel to evaluate actuator maps.
 
-    properties (SetAccess = immutable)
+    properties (SetAccess=immutable)
         RigidBody
         Environment
         Aerodynamics
@@ -16,10 +17,9 @@ classdef AircraftModel
         Residual
         Measurement
         Layout
-        NumNoiseInputs
     end
 
-    properties (Dependent, SetAccess = private)
+    properties (Dependent, SetAccess=private)
         NumStates
     end
 
@@ -61,8 +61,7 @@ classdef AircraftModel
             model.Wind = options.Wind;
             model.Residual = options.Residual;
             model.Measurement = options.Measurement;
-
-            [model.Layout, model.NumNoiseInputs] = aces.stateLayout(model);
+            model.Layout = aces.stateLayout(model);
         end
 
         function n = get.NumStates(model)

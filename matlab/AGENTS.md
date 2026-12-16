@@ -19,7 +19,16 @@ Consult the relevant theory before implementing or changing mathematical behavio
 - Keep the eventual coupled aircraft model in mind, but do not implement future subsystems, interfaces, abstractions, or solver capabilities speculatively.
 - Prefer one concrete implementation over a hierarchy when there is no present need for polymorphism. Introduce abstractions when they express a meaningful mathematical distinction or support actual interchangeable models.
 - Preserve extensibility through clear interfaces and separation of concerns, not placeholder classes or generalized frameworks.
-- Prefer base MATLAB; introduce toolbox dependencies only when justified and document them. Do not introduce Simulink as a core dependency.
+- Prefer base MATLAB; introduce toolbox dependencies only when justified and document them.
+- Favor mathematical transparency. A reader familiar with the theory should be able to recognize the governing equations directly in the implementation.
+- Prefer short, direct implementations of mathematical maps. Avoid unnecessary intermediate functions, wrappers, delegation, and indirection.
+- Keep abstract subsystem interfaces minimal. Define only the properties and methods required for polymorphic evaluation and subsystem composition.
+- Let concrete models implement their public mathematical methods directly. Avoid sealed evaluation wrappers and separate protected implementation methods unless specifically justified.
+- Require explicit specification of model dimensions unless they follow unambiguously from supplied parameters.
+- Avoid redundant properties, methods, and parameters. Derive quantities from existing information when practical.
+- Use MATLAB's native language features and error handling wherever sufficient.
+- Introduce additional complexity only when required by a concrete mathematical, numerical, or architectural need.
+- When multiple implementations satisfy the requirements, prefer the one with fewer abstractions and less code, provided readability and correctness are preserved.
 
 ## Architecture
 
@@ -38,14 +47,23 @@ Consult the relevant theory before implementing or changing mathematical behavio
 - Validate parameters and dimensions at appropriate boundaries. Keep frequently evaluated numerical functions free of unnecessary validation and side effects.
 - Keep public interfaces small and explicit. Avoid duplicate implementations, unnecessary dependencies, premature optimization, and unrelated refactoring.
 
+## User-Facing Model Interfaces
+
+- Define subsystem interfaces around the mathematical contracts established by canonical ACES theory, not around particular modeling methodologies.
+- Support user-defined mathematical models through function handles wherever appropriate. Users should not be required to define classes for ordinary aircraft-specific models.
+- Use concrete adapter classes to expose user-supplied functions through the same internal interfaces as built-in subsystem models.
+- Permit advanced users to implement custom model classes outside ACES without modifying the simulation assembly.
+- Prefer composition over inheritance when combining independent mathematical models.
+- Do not branch on concrete model types in simulation assembly when polymorphic evaluation is sufficient.
+- Keep evolving simulation states external to model objects and require model evaluation to be free of hidden state updates and uncontrolled random sampling.
+- Introduce abstract interfaces, adapters, and reusable concrete models only as required by implemented capabilities.
+
 ## Documentation
 
 Use `../docs/design/` for shared architecture and modeling interfaces. The shared Zensical project publishes the MATLAB README and implementation reference. Follow the [shared build instructions](../README.md#documentation) after changes.
 
 ## Verification and task completion
 
-- Add focused MATLAB tests for new or changed behavior. Prefer analytical checks, invariants, limiting cases, and comparisons with Julia reference outputs where applicable.
-- Verify mathematical maps independently of full trajectories. For stochastic comparisons, use identical prescribed noise increments when appropriate, not merely identical seeds.
-- Run relevant tests when MATLAB is available. Do not claim execution or validation that has not occurred.
-- Keep documentation and examples consistent with implemented capabilities; do not describe planned capabilities as implemented.
-- At task completion, summarize material changes, tests run, and unresolved assumptions, discrepancies, or blockers. Keep changes scoped to the requested task.
+- Keep tests concise and focused on mathematical correctness, physical invariants, dimensional consistency, and observable public behavior.
+- Avoid redundant assertions, exhaustive defensive validation tests, and tests of internal implementation details.
+- Prefer a small number of representative analytical cases that exercise the essential behavior of each model.
