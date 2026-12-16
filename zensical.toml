@@ -1,7 +1,7 @@
 [project]
 site_name = "ACES"
 site_description = "Aircraft Control and Estimation Simulator"
-site_url = "https://pace-laboratory.github.io/ACES/"
+site_url = "https://docs.hopwoodlab.com/ACES/"
 repo_url = "https://github.com/PACE-Laboratory/ACES"
 repo_name = "PACE-Laboratory/ACES"
 edit_uri = "edit/main"
@@ -23,6 +23,7 @@ exclude_docs = """
 !matlab/src/**/CODE.md
 """
 extra_javascript = [
+    "docs/assets/logo.js",
     "docs/assets/mathjax.js",
     "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js",
 ]
@@ -58,6 +59,7 @@ nav = [
     { MATLAB = [
         { "Getting Started" = "matlab/README.md" },
         { "Aircraft Model and State Layout" = "matlab/src/CODE.md" },
+        { Actuators = "matlab/src/+aces/+actuator/CODE.md" },
     ] },
 ]
 
@@ -66,12 +68,26 @@ logo = "docs/assets/logo.png"
 favicon = "docs/assets/logo.png"
 features = ["navigation.tabs", "navigation.footer", "content.action.edit", "content.code.copy"]
 
+# Light mode
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+# Dark mode
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
 [project.markdown_extensions.pymdownx.arithmatex]
 generic = true
 tex_inline_wrap = ["$", "$"]
 tex_block_wrap = ["$$", "$$"]
 
-# Keep links to the original site paths working.
+# Simplified site paths
 [project.plugins.redirects.redirect_maps]
 "notation.md" = "NOTATION.md"
 "theory/simulation.md" = "docs/theory/simulation.md"
@@ -92,3 +108,4 @@ tex_block_wrap = ["$$", "$$"]
 "julia/estimation.md" = "julia/src/models/estimation/CODE.md"
 "julia/control.md" = "julia/src/models/control/CODE.md"
 "matlab/aircraft-model.md" = "matlab/src/CODE.md"
+"matlab/actuators.md" = "matlab/src/+aces/+actuator/CODE.md"
