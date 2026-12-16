@@ -6,60 +6,57 @@ The MATLAB implementation is under active development. Capabilities are being in
 
 ## Installation
 
-Requirements:
+The aircraft model and state utilities use base MATLAB and have been tested with R2024b. From the repository's `matlab/` directory, add the source directory to your path.
 
-- Minimum MATLAB release: **[TODO: specify supported release]**.
-- Required toolboxes: **[TODO: specify dependencies, if any]**.
-- Supported installation or toolbox distribution method: **[TODO: document once available]**.
-
-To obtain a local checkout:
-
-```sh
-git clone https://github.com/PACE-Laboratory/ACES.git
-cd ACES/matlab
+```matlab
+addpath('src')
 ```
-
-Open MATLAB in the `matlab/` directory.
-
-**[TODO: document the supported setup procedure, including the source path or MATLAB Project configuration.]**
 
 ## Quick start
 
-The following example will demonstrate deterministic rigid-body motion under gravity with zero aerodynamic loads, using the capabilities available in the MATLAB implementation.
+This example constructs a 37-state aircraft using structs that specify subsystem dimensions. It assembles and extracts state columns. Subsystem equations and trajectory integration are outside the current MATLAB implementation.
 
-**[TODO: provide a runnable MATLAB example that constructs the model, specifies initial conditions, simulates its motion, and retrieves the resulting rigid-body state.]**
+```matlab
+block = @(n) struct('NumStates', n);
+model = aces.AircraftModel( ...
+    RigidBody=block(13), Aerodynamics=block(0), ...
+    Actuator=block(3), Estimator=block(12), Controller=block(0), ...
+    Wind=block(3), Residual=block(6), Measurement=block(0));
 
-**[TODO: document the supported attitude parameterization, state ordering, state layout and extraction interfaces, simulation result format, and preflight validation procedure, where applicable.]**
+layout = model.Layout;
+disp(layout)
+assert(layout.NumStates == 37)
+assert(isequal(layout.Actuator, 14:16))
+assert(isequal(layout.Controller, []))
 
-## Visualizing saved results
+x_rb = [zeros(3,1); 1; zeros(9,1)];  % Identity quaternion, at rest
+x0 = aces.initialState(model, x_rb, Actuator=[0.1; 0; 0]);
+states = aces.stateComponents(model, x0);
+assert(isequal(states.Actuator, x0(layout.Actuator)))
+assert(isequal(states.RigidBody, x_rb))
+```
 
-Plotting is owned by downstream aircraft projects. ACES is intended to provide the mathematical models and numerical simulation results rather than aircraft-specific visualization or publication plotting utilities.
-
-**[TODO: document how to extract saved states, convert attitude representations, and recover available subsystem signals for visualization.]**
+See the [MATLAB implementation reference](src/CODE.md) for subsystem fields, state and noise dimensions, and input validation. For local help, run `help aces.AircraftModel` or `help aces.initialState`.
 
 ## Aircraft-specific models
 
-Reusable baseline models belong in ACES. Models specific to an aircraft should normally live in the user's workspace or in a separate MATLAB project or namespace.
-
-The intended MATLAB architecture uses value classes for reusable parameterized mathematical models and function handles where appropriate. Numerical state is managed externally to model objects, and system assembly and integration are performed by numerical functions. Extensions should follow the implemented subsystem contracts and the shared mathematical specification.
-
-**[TODO: provide a runnable example of a custom aerodynamic model, including its interface, implementation, and use in a simulation.]**
-
-**[TODO: document supported model extension interfaces, namespace conventions, and validation requirements.]**
+Keep aircraft-specific models, datasets, and plotting in a downstream project or namespace. Pass the selected subsystem structs or value objects to `aces.AircraftModel` and manage the numeric state separately.
 
 ## Documentation
 
 The shared [notation reference](../NOTATION.md) and [theory](../theory/) define the canonical mathematics and simulation contracts for both implementations. MATLAB-specific implementation and API documentation should describe how those contracts are realized in MATLAB, using source help comments and implementation documentation alongside the corresponding source files.
 
-**[TODO: document the MATLAB API reference organization and commands for accessing local function and class documentation.]**
-
 The [ACES documentation site](https://pace-laboratory.github.io/ACES/dev/) provides project documentation. During the repository transition, the published site may still reflect the previous Julia-only layout. See the shared [documentation directory](../docs/) for the applicable website build instructions.
 
 ## Testing
 
-The MATLAB implementation is intended to maintain its own tests, with shared mathematical verification cases used where applicable. Tests should verify the documented equations, physical invariants, and numerical behavior independently of the Julia implementation. Comparisons with Julia provide additional verification of equivalent capabilities.
+From `matlab/`, run the focused layout test and then the full suite.
 
-**[TODO: document the test suite location, setup requirements, and exact commands for running focused tests and the complete MATLAB test suite.]**
+```matlab
+addpath('src')
+assertSuccess(runtests('tests/TestAircraftModel.m', 'Name', '*exampleLayout'))
+assertSuccess(runtests('tests'))
+```
 
 ## License
 
