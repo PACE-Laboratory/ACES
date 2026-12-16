@@ -6,25 +6,25 @@ const DOCUMENTATION_SOURCE = joinpath(@__DIR__, "src")
 using ACES
 
 const THEORY_PAGES = [
-    ("Simulation", "src/THEORY.md", "theory/simulation.md"),
-    ("Rigid-Body Dynamics", "src/models/rigid_body/THEORY.md", "theory/rigid-body.md"),
-    ("Environment", "src/models/environment/THEORY.md", "theory/environment.md"),
-    ("Wind", "src/models/wind/THEORY.md", "theory/wind.md"),
-    ("Aerodynamics", "src/models/aerodynamics/THEORY.md", "theory/aerodynamics.md"),
-    ("Actuators", "src/models/actuators/THEORY.md", "theory/actuators.md"),
-    ("Estimation", "src/models/estimation/THEORY.md", "theory/estimation.md"),
-    ("Control", "src/models/control/THEORY.md", "theory/control.md"),
+    "Simulation" => "theory/simulation.md",
+    "Rigid-Body Dynamics" => "theory/rigid-body.md",
+    "Environment" => "theory/environment.md",
+    "Wind" => "theory/wind.md",
+    "Aerodynamics" => "theory/aerodynamics.md",
+    "Actuators" => "theory/actuators.md",
+    "Estimation" => "theory/estimation.md",
+    "Control" => "theory/control.md",
 ]
 
 const CODE_PAGES = [
-    ("Simulation", "src/CODE.md", "code/simulation.md"),
-    ("Rigid-Body Dynamics", "src/models/rigid_body/CODE.md", "code/rigid-body.md"),
-    ("Environment", "src/models/environment/CODE.md", "code/environment.md"),
-    ("Wind", "src/models/wind/CODE.md", "code/wind.md"),
-    ("Aerodynamics", "src/models/aerodynamics/CODE.md", "code/aerodynamics.md"),
-    ("Actuators", "src/models/actuators/CODE.md", "code/actuators.md"),
-    ("Estimation", "src/models/estimation/CODE.md", "code/estimation.md"),
-    ("Control", "src/models/control/CODE.md", "code/control.md"),
+    ("Simulation", "julia/src/CODE.md", "code/simulation.md"),
+    ("Rigid-Body Dynamics", "julia/src/models/rigid_body/CODE.md", "code/rigid-body.md"),
+    ("Environment", "julia/src/models/environment/CODE.md", "code/environment.md"),
+    ("Wind", "julia/src/models/wind/CODE.md", "code/wind.md"),
+    ("Aerodynamics", "julia/src/models/aerodynamics/CODE.md", "code/aerodynamics.md"),
+    ("Actuators", "julia/src/models/actuators/CODE.md", "code/actuators.md"),
+    ("Estimation", "julia/src/models/estimation/CODE.md", "code/estimation.md"),
+    ("Control", "julia/src/models/control/CODE.md", "code/control.md"),
 ]
 
 """Stage a canonical repository Markdown file for processing by Documenter."""
@@ -44,8 +44,8 @@ function stage_page(source_path::AbstractString, destination_path::AbstractStrin
 end
 
 stage_page("NOTATION.md", "notation.md")
-foreach(THEORY_PAGES) do (_, source, destination)
-    stage_page(source, destination)
+foreach(THEORY_PAGES) do (_, path)
+    stage_page(path, path)
 end
 foreach(CODE_PAGES) do (_, source, destination)
     stage_page(source, destination)
@@ -65,11 +65,15 @@ makedocs(
         "Home" => "index.md",
         "Notation" => "notation.md",
         "Documentation" => [title => destination for (title, _, destination) in CODE_PAGES],
-        "Theory" => [title => destination for (title, _, destination) in THEORY_PAGES],
+        "Theory" => THEORY_PAGES,
     ],
     # Emit links to concrete HTML files so the site also works when opened
     # directly from docs/build/ without a local web server.
-    format = Documenter.HTML(prettyurls = false, edit_link = "main"),
+    format = Documenter.HTML(
+        prettyurls = false,
+        edit_link = "main",
+        inventory_version = pkgversion(ACES),
+    ),
 )
 
 if get(ENV, "CI", "false") == "true"

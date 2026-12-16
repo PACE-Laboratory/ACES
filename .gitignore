@@ -40,3 +40,6 @@ JuliaLocalPreferences.toml
 
 # Draw.io backup files
 *.drawio.bkp
+
+# Matlab
+*.asv

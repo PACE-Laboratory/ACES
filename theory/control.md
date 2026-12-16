@@ -1,4 +1,4 @@
-# Background Theory for the Control Implementation
+# Theory: Control
 
 Symbols and Julia identifiers follow the [canonical notation](@ref notation).
 

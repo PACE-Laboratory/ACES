@@ -1,4 +1,4 @@
-# Wind Model Theory
+# Theory: Wind
 
 Symbols and Julia identifiers follow the [canonical notation](@ref notation).
 

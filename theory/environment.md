@@ -1,4 +1,4 @@
-# Theory: Environmental Model
+# Theory: Environment
 
 Symbols and Julia identifiers follow the [canonical notation](@ref notation).
 

@@ -1,6 +1,6 @@
 # Julia Code: Control
 
-This page documents static, dynamic, and function-defined controllers. See the [control theory](../theory/control.md) for the controller equations and the [simulation theory](../theory/simulation.md#Controller-and-Actuator-Causality) for controller/actuator evaluation order.
+This page documents static, dynamic, and function-defined controllers. See the [control theory](../theory/control.md) for the controller equations and the [simulation signal-flow diagram](../theory/simulation.md#Subsystem-Interconnection-and-Causality) for the connections between subsystems.
 
 The model types are exported. The evaluation and extension interfaces `f_ctrl` and `h_ctrl` are public but unexported; use `ACES.` qualification or import individual names explicitly.
 

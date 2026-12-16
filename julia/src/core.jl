@@ -134,7 +134,7 @@ function state_layout(model::AircraftModel)
 
     # Deterministic state blocks always precede the stochastic state blocks.
     # Keep this allocation order synchronized with `initial_state`,
-    # `state_components`, and the assembled drift documented in `THEORY.md`.
+    # `state_components`, and the assembled drift documented in `theory/simulation.md`.
     rigid_body = _state_range(first, state_dimension(model.rigid_body))
     first = last(rigid_body) + 1
     aerodynamics = _state_range(first, state_dimension(model.aerodynamics.nominal))

@@ -1,4 +1,4 @@
-# Theory: Actuator Model
+# Theory: Actuators
 
 Symbols and Julia identifiers follow the [canonical notation](@ref notation).
 
