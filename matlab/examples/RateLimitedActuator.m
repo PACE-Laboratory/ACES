@@ -8,7 +8,7 @@ classdef RateLimitedActuator < aces.actuator.ActuatorModel
 
     methods
         function obj = RateLimitedActuator(tau, maxRate)
-            obj@aces.actuator.ActuatorModel(1, 1, false);
+            obj@aces.actuator.ActuatorModel(1, 1);
             validateattributes(tau, {'double'}, {'scalar','real','positive','finite'})
             validateattributes(maxRate, {'double'}, {'scalar','real','positive','finite'})
             obj.Tau = tau;

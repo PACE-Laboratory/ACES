@@ -32,7 +32,7 @@ Consult the relevant theory before implementing or changing mathematical behavio
 
 ## Architecture
 
-- Use a single top-level MATLAB namespace, `+aces`, under `src/`. Introduce shallow subsystem namespaces (e.g., `+body`, `+aero`, `+wind`, `+control`) as needed. Keep tests and examples outside the source namespace. Keep each `CODE.md` beside the subsystem it documents.
+- Use a single top-level MATLAB namespace, `+aces`, under `src/`. Introduce shallow subsystem namespaces (e.g., `+rigidbody`, `+aero`, `+wind`, `+control`) as needed. Keep tests and examples outside the source namespace. Keep each `CODE.md` beside the subsystem it documents.
 - Use value classes for parameterized mathematical models and model composition when appropriate. Use ordinary functions for mathematical utilities, subsystem interconnection, state assembly, numerical integration, and analysis. Do not create classes merely to group functions.
 - Model objects describe equations and store parameters, not evolving simulation states. Keep continuous states in numeric column vectors managed by the solver; maintain explicit state indexing as the system grows.
 - Keep dynamics and output evaluation independent of the numerical solver. Expose mathematical maps directly so they can also be used for trim, linearization, estimation, and control design.

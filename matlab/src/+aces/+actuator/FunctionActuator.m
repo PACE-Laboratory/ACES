@@ -1,8 +1,8 @@
 classdef FunctionActuator < aces.actuator.ActuatorModel
-    %FUNCTIONACTUATOR Define the two actuator maps with function handles.
-    %   FunctionActuator(numStates, numChannels, f, h, parameters)
-    %   Both maps take (x_act, v_r, omega_r, u, parameters).
-    %   Use DirectFeedthrough=false when h is independent of u.
+    % Define the actuator maps with function handles.
+    % `FunctionActuator(numStates, numChannels, f, h, parameters)` calls both
+    % handles with `(x_act, v_r, omega_r, u, parameters)`.
+    % The optional `parameters` argument defaults to `[]`.
 
     properties (SetAccess=immutable)
         Parameters
@@ -22,18 +22,20 @@ classdef FunctionActuator < aces.actuator.ActuatorModel
                 h (1,1) function_handle
                 parameters = []
             end
-            obj@aces.actuator.ActuatorModel(numStates, numChannels);
+            obj@aces.actuator.ActuatorModel(numStates,numChannels);
             obj.DynamicsFunction = f;
             obj.OutputFunction = h;
             obj.Parameters = parameters;
         end
 
         function xdot = dynamics(obj, x_act, v_r, omega_r, u)
+            % Evaluate `f` and check that the derivative is a column with `NumStates` rows.
             xdot = obj.DynamicsFunction(x_act, v_r, omega_r, u, obj.Parameters);
             checkColumn(xdot, obj.NumStates, 'xdot')
         end
 
         function delta = output(obj, x_act, v_r, omega_r, u)
+            % Evaluate `h` and check that the output is a column with `NumChannels` rows.
             delta = obj.OutputFunction(x_act, v_r, omega_r, u, obj.Parameters);
             checkColumn(delta, obj.NumChannels, 'delta')
         end

@@ -17,8 +17,8 @@ delta = model.Actuator.output(states.Actuator, v_r, omega_r, u);   % [0; 0.5]
 xdot = model.Actuator.dynamics(states.Actuator, v_r, omega_r, u);  % [2; 0.5]
 ```
 
-- `FirstOrderActuator(tau)` accepts a finite positive time constant in seconds or a vector of time constants, one per independent channel. `FirstOrderActuator(tau, numChannels)` repeats a scalar across channels. The read-only `Tau` column has one entry per state. The output is the current state.
-- `DirectActuator(numChannels)` passes the command through. Supply a positive integer channel count, including `DirectActuator(1)` for a single channel. Its state and derivative are both `zeros(0,1)`. An omitted `Actuator` leaves the aircraft field empty. Use the explicit direct model when you need callable maps.
+- [`FirstOrderActuator`](#aces.actuator.FirstOrderActuator) has one state per channel. Supply a finite positive time constant in seconds for each channel, or a shared time constant and a channel count. The output is the current state.
+- [`DirectActuator`](#aces.actuator.DirectActuator) passes the command through. Its state and derivative are both `zeros(0,1)`. An omitted `Actuator` leaves the aircraft field empty. Use the explicit direct model when you need callable maps.
 
 ## Common interface
 
@@ -32,25 +32,25 @@ All signals are finite real `single` or `double` columns. Callers must supply th
 
 Call `act.dynamics(x_act, v_r, omega_r, u)` for the derivative and `act.output(x_act, v_r, omega_r, u)` for the configuration. Both maps must be deterministic. Keep all memory in the external state, including any continuous approximation of a delay. Avoid persistent updates, mutable data captured by callbacks, and random draws.
 
-`DirectFeedthrough` defaults to `true`. In this case compute the command before the output and keep the command independent of the current actuator output to avoid an algebraic loop. Set the flag to `false` only when the output is independent of the current command. Then `act.output(x_act, v_r, omega_r)` is valid. The function adapter passes `[]` to the output callback in this case, even if the caller supplies a command. Dynamics always receive the actual command.
+When the output depends on the current command, compute the command first and keep it independent of the current actuator output to avoid an algebraic loop.
 
 ## Function handles
 
-Use `FunctionActuator(numStates, numChannels, f, h, parameters)` for user-defined maps. Each handle receives the four signals in the same order as the public methods, followed by the fixed `Parameters` value (default `[]`). Here one channel has two states, position and rate.
+Use [`FunctionActuator`](#aces.actuator.FunctionActuator) for user-defined maps. Both handles receive the command, even when the output ignores it. Here one channel has two states, position and rate.
 
 ```matlab
 p = struct('frequency', 5, 'damping', 0.7);
 f = @(x, v_r, omega_r, u, p) [x(2); ...
     p.frequency^2 * (u - x(1)) - 2*p.damping*p.frequency*x(2)];
 h = @(x, v_r, omega_r, u, p) x(1);
-act = aces.actuator.FunctionActuator(2, 1, f, h, p, DirectFeedthrough=false);
-delta = act.output([0; 0], zeros(3,1), zeros(3,1));       % 0
+act = aces.actuator.FunctionActuator(2, 1, f, h, p);
+delta = act.output([0; 0], zeros(3,1), zeros(3,1), 1);    % 0
 xdot = act.dynamics([0; 0], zeros(3,1), zeros(3,1), 1);  % [0; 25]
 ```
 
 ## Custom value classes
 
-Define a subclass of `aces.actuator.ActuatorModel` in a separate file on your MATLAB path. Call `obj@aces.actuator.ActuatorModel(numStates, numChannels, directFeedthrough)` in the constructor to set the three read-only properties. Store any other fixed parameters in the subclass.
+Define a subclass of [`aces.actuator.ActuatorModel`](#aces.actuator.ActuatorModel) in a separate file on your MATLAB path. The base class defines the read-only dimensions `NumStates` and `NumChannels`. Store any other fixed parameters in the subclass.
 
 Implement the two public methods `xdot = dynamics(obj, x_act, v_r, omega_r, u)` and `delta = output(obj, x_act, v_r, omega_r, u)` directly. These implement the theory's `f_act` and `h_act` maps. For an output independent of the command, allow callers to omit `u` and ignore its value when supplied. Custom classes are responsible for satisfying the signal dimensions above.
 
@@ -62,3 +62,13 @@ act = RateLimitedActuator(0.5, 1);
 xdot = act.dynamics(0, zeros(3,1), zeros(3,1), 5);  % 1
 actuatorModels
 ```
+
+## API reference
+
+::: +aces.actuator
+    handler: matlab
+    options:
+      heading_level: 3
+      show_root_toc_entry: false
+      show_signature: true
+      show_source: false

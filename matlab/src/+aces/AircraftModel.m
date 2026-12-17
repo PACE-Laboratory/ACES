@@ -4,7 +4,10 @@ classdef AircraftModel
     %   Each state block has a NumStates field or property. Omitted optional
     %   blocks occupy no indices. The environment is always stateless.
     %   Use model.Layout to index a separate state column vector.
+    %   For aces.rigidbody.RigidBody, the attitude rows of the full state are
+    %   model.Layout.RigidBody(model.RigidBody.Layout.Attitude).
     %   Supply an aces.actuator.ActuatorModel to evaluate actuator maps.
+    %   Supply an aces.wind.WindModel to evaluate wind maps.
 
     properties (SetAccess=immutable)
         RigidBody

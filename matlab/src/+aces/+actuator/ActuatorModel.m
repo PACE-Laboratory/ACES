@@ -1,7 +1,8 @@
 classdef (Abstract) ActuatorModel
-    %ACTUATORMODEL Fixed dimensions and maps of a deterministic actuator.
-    %   Subclasses implement dynamics and output. State lives in the caller.
-    %   Commands and physical outputs share the same channel count.
+    % Base class for deterministic actuator models.
+    % The caller supplies the current state as a column with `NumStates` rows.
+    % Both the command and the physical output have `NumChannels` rows.
+    % Subclasses implement `dynamics` and `output`.
 
     properties (SetAccess=immutable)
         NumStates
@@ -14,7 +15,7 @@ classdef (Abstract) ActuatorModel
     end
 
     methods (Access=protected)
-        function obj = ActuatorModel(numStates, numChannels,)
+        function obj = ActuatorModel(numStates, numChannels)
             validateattributes(numStates, {'numeric'}, ...
                 {'scalar','real','finite','integer','nonnegative'}, 'aces.actuator.ActuatorModel', 'numStates')
             validateattributes(numChannels, {'numeric'}, ...

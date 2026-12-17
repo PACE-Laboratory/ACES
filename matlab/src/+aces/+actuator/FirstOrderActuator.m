@@ -1,7 +1,8 @@
 classdef FirstOrderActuator < aces.actuator.ActuatorModel
-    %FIRSTORDERACTUATOR Independent first-order channels with unit gain.
-    %   FirstOrderActuator(tau) takes one positive time constant per channel.
-    %   FirstOrderActuator(tau, numChannels) repeats a scalar time constant.
+    % Independent first-order channels with unit gain.
+    % `FirstOrderActuator(tau)` infers the channel count from the number of
+    % positive time constants in `tau` (seconds).
+    % `FirstOrderActuator(tau, numChannels)` uses one scalar time constant for all channels.
 
     properties (SetAccess=immutable)
         tau
@@ -9,12 +10,13 @@ classdef FirstOrderActuator < aces.actuator.ActuatorModel
 
     methods
         function obj = FirstOrderActuator(tau, numChannels)
+
+            % Ensure tau is a valid time constant
             validateattributes(tau, {'numeric'}, ...
                 {'vector','nonempty','real','finite','positive'}, ...
                 'aces.actuator.FirstOrderActuator', 'tau')
 
             % NumChannels can be inferred from vector-valued tau
-            % TODO: Make sure this is in the docs
             if nargin == 1
                 numChannels = numel(tau);
             elseif ~isscalar(tau)
@@ -23,14 +25,15 @@ classdef FirstOrderActuator < aces.actuator.ActuatorModel
 
             % Superclass constructor
             numStates = numChannels;
-            obj@aces.actuator.ActuatorModel(numStates, numChannels, false);
+            obj@aces.actuator.ActuatorModel(numStates, numChannels);
+            obj.tau = double(tau(:));
         end
 
-        function xdot = dynamics(obj, x_act, ~, ~, u)
+        function xdot = dynamics(obj,x_act,~,~,u)
             xdot = (u - x_act)./obj.tau;
         end
 
-        function delta = output(~, x_act, ~, ~, ~)
+        function delta = output(~,x_act,~,~,~)
             delta = x_act;
         end
     end
