@@ -43,4 +43,5 @@ Follow the applicable nested `AGENTS.md` for language-specific development. Shar
 - Use shared verification cases where applicable and native tests for language-specific behavior. Compare equivalent physical quantities, not necessarily identical internal state representations.
 - For stochastic parity tests, supply common realized inputs or Brownian increments when appropriate; identical random seeds across languages do not imply identical random paths.
 - Run the narrowest relevant tests, then the complete affected implementation test suite. For shared theory changes, assess both implementations and run applicable verification and documentation checks.
+- If the current network cannot reach the MATLAB license server, skip MATLAB checks and tests without retrying and report that they were skipped.
 - Report tests or builds that could not be run, failures, unresolved inconsistencies, and material assumptions. Never claim verification that was not performed.

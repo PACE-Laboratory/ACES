@@ -7,7 +7,7 @@ Start with [model design](design/architecture.md) to see how subsystems exchange
 ## Getting started
 
 - [Julia quick start](../julia/README.md#quick-start) constructs and simulates an aircraft under gravity.
-- [MATLAB quick start](../matlab/README.md#quick-start) assembles a state column and extracts the subsystem states using the [aircraft model and state layout](../matlab/src/CODE.md).
+- [MATLAB quick start](../matlab/README.md#quick-start) uses the [aircraft state layout](../matlab/src/CODE.md) to evaluate [Euler-angle rigid-body dynamics](../matlab/src/+aces/+rigidbody/CODE.md), [wind](../matlab/src/+aces/+wind/CODE.md) and [actuator](../matlab/src/+aces/+actuator/CODE.md) models.
 
 ## Theory and implementation
 

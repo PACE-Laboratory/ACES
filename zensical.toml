@@ -59,6 +59,9 @@ nav = [
     { MATLAB = [
         { "Getting Started" = "matlab/README.md" },
         { "Aircraft Model and State Layout" = "matlab/src/CODE.md" },
+        { "SO(3) Utilities" = "matlab/src/+aces/+so3/CODE.md" },
+        { "Rigid-Body Dynamics" = "matlab/src/+aces/+rigidbody/CODE.md" },
+        { Wind = "matlab/src/+aces/+wind/CODE.md" },
         { Actuators = "matlab/src/+aces/+actuator/CODE.md" },
     ] },
 ]
@@ -87,6 +90,9 @@ generic = true
 tex_inline_wrap = ["$", "$"]
 tex_block_wrap = ["$$", "$$"]
 
+[project.plugins.mkdocstrings.handlers.matlab]
+paths = ["matlab/src"]
+
 # Simplified site paths
 [project.plugins.redirects.redirect_maps]
 "notation.md" = "NOTATION.md"
@@ -108,4 +114,7 @@ tex_block_wrap = ["$$", "$$"]
 "julia/estimation.md" = "julia/src/models/estimation/CODE.md"
 "julia/control.md" = "julia/src/models/control/CODE.md"
 "matlab/aircraft-model.md" = "matlab/src/CODE.md"
+"matlab/so3.md" = "matlab/src/+aces/+so3/CODE.md"
+"matlab/rigid-body.md" = "matlab/src/+aces/+rigidbody/CODE.md"
+"matlab/wind.md" = "matlab/src/+aces/+wind/CODE.md"
 "matlab/actuators.md" = "matlab/src/+aces/+actuator/CODE.md"

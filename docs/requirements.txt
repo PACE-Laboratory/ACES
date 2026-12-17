@@ -2,9 +2,10 @@ click==8.5.1
 Jinja2==3.1.6
 Markdown==3.11.4
 MarkupSafe==3.0.4
+mkdocstrings-matlab==2.2.0
 pathspec==1.1.1
 Pygments==2.21.0
-pymdown-extensions==14.0
+pymdown-extensions==12.3
 PyYAML==6.0.5
 tomli==2.5.0
 zensical==0.1.6

@@ -38,8 +38,22 @@ Unqualified calls remain appropriate when no local binding shadows the function.
 | Mathematical notation | Julia | MATLAB | Size | Description |
 | --------------------- | ---------------- | -------------- | ---- | ----------- |
 | $\mathbb{I}$ | `I` | `I` | Implied | Identity matrix |
-| $\bm{S}(\cdot)$ | `cpem()` | `cpem()` | $\mathbb{R}^3 \to \mathfrak{so}(3)$ | Cross product equivalent matrix (hat map) |
-| $\bm{S}^{-1}(\cdot)$ | `cpeminv()` | `cpeminv()` | $\mathfrak{so}(3) \to \mathbb{R}^3$ | Inverse map of the cross product equivalent matrix (vee map) |
+| $\bm{S}(\cdot)$ | `cpem()` | `aces.so3.hat` | $\mathbb{R}^3 \to \mathfrak{so}(3)$ | Cross product equivalent matrix (hat map) |
+| $\bm{S}^{-1}(\cdot)$ | `cpeminv()` | `aces.so3.vee` | $\mathfrak{so}(3) \to \mathbb{R}^3$ | Inverse map of the cross product equivalent matrix (vee map) |
+
+### Rotation vectors and Jacobians
+
+For $\bm{R}_\mathrm{IB}=\operatorname{Exp}(\bm{\phi})$, the right and left Jacobians express the same angular velocity in body and inertial axes, respectively. See the [rigid-body kinematics](docs/theory/rigid-body.md#rigid-body-kinematics) and the [MATLAB rotation utilities](matlab/src/+aces/+so3/CODE.md).
+
+| Mathematical notation | Julia | MATLAB | Size | Description |
+| --- | --- | --- | --- | --- |
+| $\bm{\phi}$ | — | `phi` | 3 | Rotation vector in radians, with direction along the rotation axis and magnitude equal to the rotation angle |
+| $\operatorname{Exp}(\bm{\phi})$ | — | `aces.so3.exp` | 3 × 3 | Active rotation $e^{\bm{S}(\bm{\phi})}$ |
+| $\operatorname{Log}(\bm{R})$ | — | `aces.so3.log` | 3 | Principal rotation vector of $\bm{R}\in\mathsf{SO}(3)$, with magnitude in $[0,\pi]$ |
+| $\bm{J}_r(\bm{\phi})$ | — | `aces.so3.rightJacobian` | 3 × 3 | Maps $\dot{\bm{\phi}}$ to body angular velocity $\bm{\omega}$ |
+| $\bm{J}_l(\bm{\phi})$ | — | `aces.so3.leftJacobian` | 3 × 3 | Maps $\dot{\bm{\phi}}$ to inertial components $\bm{R}_\mathrm{IB}\bm{\omega}$ |
+| $\bm{J}_r^{-1}(\bm{\phi})$ | — | `aces.so3.rightJacobianInverse` | 3 × 3 | Maps body angular velocity to rotation-vector rates where invertible |
+| $\bm{J}_l^{-1}(\bm{\phi})$ | — | `aces.so3.leftJacobianInverse` | 3 × 3 | Maps inertial components of angular velocity to rotation-vector rates where invertible |
 
 ### General Simulation Variables
 
