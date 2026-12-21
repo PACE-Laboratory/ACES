@@ -42,13 +42,15 @@ Consult the relevant theory before implementing or changing mathematical behavio
 ## MATLAB and mathematical conventions
 
 - Use idiomatic MATLAB: ordinary numeric arrays, function handles, value semantics, and return-value functions. Do not emulate Julia multiple dispatch, static array types, or in-place mutation APIs.
-- Use PascalCase for class names and lowerCamelCase for functions and methods. Use readable ASCII identifiers consistent with the theory; retain frame and coordinate subscripts where meaningful.
+- Use PascalCase for class names and lowerCamelCase for functions and methods. Use the exact MATLAB identifiers from `../NOTATION.md` for mathematical arguments and results, including subscripts. Apply descriptive MATLAB naming to implementation details without a canonical identifier.
 - Preserve units, reference frames, rotation conventions, state ordering, and sign conventions from the theory. Document input/output dimensions and conventions where they are not evident.
 - Validate parameters and dimensions at appropriate boundaries. Keep frequently evaluated numerical functions free of unnecessary validation and side effects.
 - Keep public interfaces small and explicit. Avoid duplicate implementations, unnecessary dependencies, premature optimization, and unrelated refactoring.
 
 ## User-Facing Model Interfaces
 
+- Check the abstract method, concrete methods, function-handle adapter, and caller together. Preserve every mathematical input slot, including unused inputs represented by `~`. Keep the same argument names and meanings in help text, `CODE.md`, and examples.
+- For example, the [wind maps](../docs/theory/wind.md#wind-model) take `(x_w, x_rb, t)`. The [rigid-body state](../NOTATION.md#rigid-body-dynamics) `x_rb` is an `n_rb`-by-1 numeric column. The struct returned by `stateView(x_rb)` is a derived value. Neither renaming the input to `bodyState` nor naming that struct `x_rb` satisfies the contract. If decoding requires attitude information unavailable to the map, report the missing dependency instead of guessing a state layout.
 - Define subsystem interfaces around the mathematical contracts established by canonical ACES theory, not around particular modeling methodologies.
 - Support user-defined mathematical models through function handles wherever appropriate. Users should not be required to define classes for ordinary aircraft-specific models.
 - Use concrete adapter classes to expose user-supplied functions through the same internal interfaces as built-in subsystem models.

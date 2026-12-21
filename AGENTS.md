@@ -8,6 +8,14 @@ ACES (Aircraft Control and Estimation Simulator) is a common mathematical framew
 - The Julia implementation and its tests are the secondary reference for existing behavior, particularly when implementing corresponding MATLAB functionality. They do not override the theory.
 - Each implementation's `CODE.md` files document its own architecture, interfaces, and usage. Keep them synchronized with observable implementation changes. Do not treat language-specific implementation choices as shared mathematical requirements.
 - Report inconsistencies among theory, notation, code, documentation, and tests rather than silently resolving them. Do not infer missing mathematical conventions from common aerospace practice.
+- Report ambiguities and omissions in the theory even when existing implementations agree. Cite the relevant section, explain what is unclear and how it affects the result, and distinguish implementation choices from mathematical requirements. If different interpretations change the mathematical behavior, obtain direction before choosing one and continue independent work.
+
+## Mathematical interfaces
+
+- Before implementing, renaming, reviewing, or documenting a subsystem map, read its defining equations and input and output definitions. Match each mathematical argument and result to the identifier in the relevant language column of `NOTATION.md`. Preserve the specified argument order, mathematical type, dimensions, units, and frame.
+- Check names and values independently. A decoded view, struct, or subset of fields can be useful internally. Do not substitute it for a required state vector at a public map or callback boundary, or use the vector's canonical name for the derived value. Language-specific conventions for model objects, fixed parameters, and output buffers do not change the mathematical inputs.
+- A request to clarify documentation, comments, or types does not authorize changing the interface. If existing code disagrees with the specification, identify the equation, the expected argument, and what callers actually supply. Report the mismatch before changing the affected interface. If resolving it requires a design decision outside the request, obtain direction and continue independent work.
+- Before finishing, compare the public signatures, callback arguments, and representative calls in code, tests, and examples against the equations and notation. Passing tests can reproduce an existing mismatch.
 
 ## Repository boundaries
 

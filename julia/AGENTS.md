@@ -25,7 +25,7 @@ Before finishing a code change, run the narrowest relevant tests and then the co
 - Keep `src/ACES.jl` limited to imports, includes, and exports.
 - Keep reusable baseline models under `src/models/`, organized by subsystem. Keep system assembly separate from individual model definitions and numerical integration.
 - Use Julia's multiple dispatch and concrete subtypes to implement subsystem interfaces. Preserve the distinction between exported API, public qualified evaluation hooks, and internal implementation details.
-- Preserve Unicode mathematical identifiers where they improve correspondence with the shared notation. Do not impose MATLAB naming or class conventions on Julia.
+- Use the exact Julia identifiers from `../NOTATION.md` for mathematical arguments and results, including Unicode and subscripts. Check dispatch signatures and actual arguments passed by assembly and extension hooks. A vector view can preserve a specified state vector and its ordering. A decoded object with named fields changes what the caller must supply. Report such discrepancies under the project-wide mathematical interface rules.
 - Preserve existing scalar-type genericity, state views, and in-place evaluation interfaces where applicable. Do not introduce unnecessary allocations or restrict numeric types without justification.
 - Public types and functions require docstrings. Keep docstrings, `CODE.md`, and examples consistent with actual behavior.
 - Retain SciML interoperability and existing problem/solver separation. Do not replace established numerical infrastructure solely to match MATLAB.
