@@ -41,6 +41,7 @@ nav = [
         { Wind = "docs/theory/wind.md" },
         { Aerodynamics = "docs/theory/aerodynamics.md" },
         { Actuators = "docs/theory/actuators.md" },
+        { Measurement = "docs/theory/measurement.md" },
         { Estimation = "docs/theory/estimation.md" },
         { Control = "docs/theory/control.md" },
     ] },
@@ -53,7 +54,8 @@ nav = [
         { Wind = "julia/src/models/wind/CODE.md" },
         { Aerodynamics = "julia/src/models/aerodynamics/CODE.md" },
         { Actuators = "julia/src/models/actuators/CODE.md" },
-        { "Measurement and Estimation" = "julia/src/models/estimation/CODE.md" },
+        { Measurement = "julia/src/models/measurement/CODE.md" },
+        { Estimation = "julia/src/models/estimation/CODE.md" },
         { Control = "julia/src/models/control/CODE.md" },
     ] },
     { MATLAB = [
@@ -61,8 +63,12 @@ nav = [
         { "Aircraft Model and State Layout" = "matlab/src/CODE.md" },
         { "SO(3) Utilities" = "matlab/src/+aces/+so3/CODE.md" },
         { "Rigid-Body Dynamics" = "matlab/src/+aces/+rigidbody/CODE.md" },
+        { Environment = "matlab/src/+aces/+environment/CODE.md" },
         { Wind = "matlab/src/+aces/+wind/CODE.md" },
         { Actuators = "matlab/src/+aces/+actuator/CODE.md" },
+        { Measurement = "matlab/src/+aces/+measurement/CODE.md" },
+        { Estimation = "matlab/src/+aces/+estimation/CODE.md" },
+        { Control = "matlab/src/+aces/+control/CODE.md" },
     ] },
 ]
 
@@ -102,6 +108,7 @@ paths = ["matlab/src"]
 "theory/wind.md" = "docs/theory/wind.md"
 "theory/aerodynamics.md" = "docs/theory/aerodynamics.md"
 "theory/actuators.md" = "docs/theory/actuators.md"
+"theory/measurement.md" = "docs/theory/measurement.md"
 "theory/estimation.md" = "docs/theory/estimation.md"
 "theory/control.md" = "docs/theory/control.md"
 "design/architecture.md" = "docs/design/architecture.md"
@@ -111,10 +118,15 @@ paths = ["matlab/src"]
 "julia/wind.md" = "julia/src/models/wind/CODE.md"
 "julia/aerodynamics.md" = "julia/src/models/aerodynamics/CODE.md"
 "julia/actuators.md" = "julia/src/models/actuators/CODE.md"
+"julia/measurement.md" = "julia/src/models/measurement/CODE.md"
 "julia/estimation.md" = "julia/src/models/estimation/CODE.md"
 "julia/control.md" = "julia/src/models/control/CODE.md"
 "matlab/aircraft-model.md" = "matlab/src/CODE.md"
 "matlab/so3.md" = "matlab/src/+aces/+so3/CODE.md"
 "matlab/rigid-body.md" = "matlab/src/+aces/+rigidbody/CODE.md"
+"matlab/environment.md" = "matlab/src/+aces/+environment/CODE.md"
 "matlab/wind.md" = "matlab/src/+aces/+wind/CODE.md"
 "matlab/actuators.md" = "matlab/src/+aces/+actuator/CODE.md"
+"matlab/measurement.md" = "matlab/src/+aces/+measurement/CODE.md"
+"matlab/estimation.md" = "matlab/src/+aces/+estimation/CODE.md"
+"matlab/control.md" = "matlab/src/+aces/+control/CODE.md"

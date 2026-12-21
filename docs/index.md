@@ -7,7 +7,7 @@ Start with [model design](design/architecture.md) to see how subsystems exchange
 ## Getting started
 
 - [Julia quick start](../julia/README.md#quick-start) constructs and simulates an aircraft under gravity.
-- [MATLAB quick start](../matlab/README.md#quick-start) uses the [aircraft state layout](../matlab/src/CODE.md) to evaluate [Euler-angle rigid-body dynamics](../matlab/src/+aces/+rigidbody/CODE.md), [wind](../matlab/src/+aces/+wind/CODE.md) and [actuator](../matlab/src/+aces/+actuator/CODE.md) models.
+- [MATLAB quick start](../matlab/README.md#quick-start) uses the [aircraft state layout](../matlab/src/CODE.md) to evaluate [Euler-angle rigid-body dynamics](../matlab/src/+aces/+rigidbody/CODE.md), [gravity and density](../matlab/src/+aces/+environment/CODE.md), [wind](../matlab/src/+aces/+wind/CODE.md), [measurement](../matlab/src/+aces/+measurement/CODE.md), [estimator](../matlab/src/+aces/+estimation/CODE.md), [controller](../matlab/src/+aces/+control/CODE.md) and [actuator](../matlab/src/+aces/+actuator/CODE.md) models.
 
 ## Theory and implementation
 
@@ -21,5 +21,6 @@ The [coupled simulation](theory/simulation.md) defines the state order, signal f
 | [Wind](theory/wind.md) | [Wind fields and shaping filters](../julia/src/models/wind/CODE.md) |
 | [Aerodynamics](theory/aerodynamics.md) | [Nominal and residual loads](../julia/src/models/aerodynamics/CODE.md) |
 | [Actuators](theory/actuators.md) | [Actuator models](../julia/src/models/actuators/CODE.md) |
-| [Estimation](theory/estimation.md) | [Measurements and estimators](../julia/src/models/estimation/CODE.md) |
+| [Measurement](theory/measurement.md) | [Measurement models](../julia/src/models/measurement/CODE.md#built-in-measurement-models) |
+| [Estimation](theory/estimation.md) | [Estimators](../julia/src/models/estimation/CODE.md#built-in-estimators) |
 | [Control](theory/control.md) | [Controllers](../julia/src/models/control/CODE.md) |
