@@ -29,8 +29,8 @@ classdef FirstOrderActuator < aces.actuator.ActuatorModel
             obj.tau = double(tau(:));
         end
 
-        function xdot = dynamics(obj,x_act,~,~,u)
-            xdot = (u - x_act)./obj.tau;
+        function f_act = dynamics(obj,x_act,~,~,u)
+            f_act = (u - x_act)./obj.tau;
         end
 
         function delta = output(~,x_act,~,~,~)

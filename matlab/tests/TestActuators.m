@@ -8,7 +8,7 @@ classdef TestActuators < matlab.unittest.TestCase
 
     methods (Test)
         function directPassesCommandThrough(test)
-            act = aces.actuator.DirectActuator(2);
+            act = aces.actuatorModel(DirectActuator=2);
             model = aces.AircraftModel(RigidBody=struct('NumStates', 13), Actuator=act);
             test.verifyEmpty(model.Layout.Actuator)
             states = aces.stateComponents(model, zeros(13,1));
@@ -21,33 +21,33 @@ classdef TestActuators < matlab.unittest.TestCase
         function firstOrderChannels(test)
             act = aces.actuator.FirstOrderActuator([0.5 1]);
             z = zeros(3,1);
-            x = [0; 0.5];
+            x_act = [0; 0.5];
             u = [1; 1];
-            test.verifyEqual(act.dynamics(x, z, z, u), [2; 0.5])
-            test.verifyEqual(act.dynamics(x, z, z, x), zeros(2,1))
-            test.verifyEqual(act.output(x, z, z, u), x)
+            test.verifyEqual(act.dynamics(x_act, z, z, u), [2; 0.5])
+            test.verifyEqual(act.dynamics(x_act, z, z, x_act), zeros(2,1))
+            test.verifyEqual(act.output(x_act, z, z, u), x_act)
 
-            shared = aces.actuator.FirstOrderActuator(0.25, 2);
-            test.verifyEqual(shared.dynamics(x, z, z, [-1; 1]), [-4; 2])
+            shared = aces.actuatorModel("FirstOrder", 0.25, 2);
+            test.verifyEqual(shared.dynamics(x_act, z, z, [-1; 1]), [-4; 2])
         end
 
         function functionMapsReceiveAllInputs(test)
-            f = @(x, v, w, u, p) [x(2); p.gain*u + v(1) - w(3)];
-            h = @(x, v, w, u, p) p.gain*x(1) + v(2) + w(1) - u;
-            act = aces.actuator.FunctionActuator(2, 1, f, h, struct('gain', 2));
-            x = [3; -2];
-            v = [10; 2; -1];
-            w = [1; 0; 3];
-            test.verifyEqual(act.dynamics(x, v, w, 4), [-2; 15])
-            test.verifyEqual(act.output(x, v, w, 4), 5)
+            f_act = @(x_act, v_r, omega_r, u, p) [x_act(2); p.gain*u + v_r(1) - omega_r(3)];
+            h_act = @(x_act, v_r, omega_r, u, p) p.gain*x_act(1) + v_r(2) + omega_r(1) - u;
+            act = aces.actuator.FunctionActuator(2, 1, f_act, h_act, struct('gain', 2));
+            x_act = [3; -2];
+            v_r = [10; 2; -1];
+            omega_r = [1; 0; 3];
+            test.verifyEqual(act.dynamics(x_act, v_r, omega_r, 4), [-2; 15])
+            test.verifyEqual(act.output(x_act, v_r, omega_r, 4), 5)
         end
 
         function interchangeableInAircraft(test)
-            f = @(x, ~, ~, u, tau) (u - x) / tau;
-            h = @(x, ~, ~, ~, ~) x;
-            models = {aces.actuator.FirstOrderActuator(0.5), ...
-                aces.actuator.FunctionActuator(1, 1, f, h, 0.5), ...
-                RateLimitedActuator(0.5, 1)};
+            f_act = @(x_act, ~, ~, u, tau) (u - x_act) / tau;
+            h_act = @(x_act, ~, ~, ~, ~) x_act;
+            models = {aces.actuatorModel("FirstOrderActuator", 0.5), ...
+                aces.actuatorModel(1, 1, f_act, h_act, 0.5), ...
+                aces.actuatorModel(@RateLimitedActuator, 0.5, 1)};
             z = zeros(3,1);
             for k = 1:numel(models)
                 model = aces.AircraftModel(RigidBody=struct('NumStates', 13), Actuator=models{k});
@@ -65,11 +65,11 @@ classdef TestActuators < matlab.unittest.TestCase
         end
 
         function invalidCallbackDimensions(test)
-            act = aces.actuator.FunctionActuator(2, 1, @(x,~,~,~,~) x', @(x,~,~,~,~) x);
-            x = zeros(2,1);
+            act = aces.actuator.FunctionActuator(2, 1, @(x_act,~,~,~,~) x_act', @(x_act,~,~,~,~) x_act);
+            x_act = zeros(2,1);
             z = zeros(3,1);
-            test.verifyError(@() act.dynamics(x, z, z, 1), 'aces:InvalidActuatorSignal')
-            test.verifyError(@() act.output(x, z, z, 1), 'aces:InvalidActuatorSignal')
+            test.verifyError(@() act.dynamics(x_act, z, z, 1), 'aces:InvalidActuatorSignal')
+            test.verifyError(@() act.output(x_act, z, z, 1), 'aces:InvalidActuatorSignal')
         end
     end
 end

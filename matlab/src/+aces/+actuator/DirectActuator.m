@@ -8,9 +8,9 @@ classdef DirectActuator < aces.actuator.ActuatorModel
             obj@aces.actuator.ActuatorModel(0,numChannels);
         end
 
-        function xdot = dynamics(~,x_act,~,~,~)
+        function f_act = dynamics(~,x_act,~,~,~)
             % Return the empty state column as the derivative.
-            xdot = x_act;
+            f_act = x_act;
         end
 
         function delta = output(~,~,~,~,u)

@@ -10,7 +10,7 @@ classdef (Abstract) ActuatorModel
     end
 
     methods (Abstract)
-        xdot = dynamics(obj, x_act, v_r, omega_r, u)
+        f_act = dynamics(obj, x_act, v_r, omega_r, u)
         delta = output(obj, x_act, v_r, omega_r, u)
     end
 

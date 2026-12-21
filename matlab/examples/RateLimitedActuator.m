@@ -15,9 +15,9 @@ classdef RateLimitedActuator < aces.actuator.ActuatorModel
             obj.MaxRate = maxRate;
         end
 
-        function xdot = dynamics(obj, x_act, ~, ~, u)
+        function f_act = dynamics(obj, x_act, ~, ~, u)
             rate = (u - x_act) / obj.Tau;
-            xdot = min(max(rate, -obj.MaxRate), obj.MaxRate);
+            f_act = min(max(rate, -obj.MaxRate), obj.MaxRate);
         end
 
         function delta = output(~, x_act, ~, ~, ~)
