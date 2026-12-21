@@ -6,8 +6,14 @@ classdef AircraftModel
     %   Use model.Layout to index a separate state column vector.
     %   For aces.rigidbody.RigidBody, the attitude rows of the full state are
     %   model.Layout.RigidBody(model.RigidBody.Layout.Attitude).
-    %   Supply an aces.actuator.ActuatorModel to evaluate actuator maps.
-    %   Supply an aces.wind.WindModel to evaluate wind maps.
+    %   Use aces.environmentModel, aces.actuatorModel, aces.measurementModel,
+    %   aces.estimatorModel, aces.controllerModel and aces.windModel.
+    %   Measurement="RigidBody" selects this aircraft's rigid-body state.
+    %   y_meas = model.Measurement.output(states.Measurement, x, t) takes
+    %   the measurement state and the full simulation state column.
+    %   xhat = model.Estimator.output(states.Estimator, y_meas, t) supplies
+    %   the controller feedback for a given measurement column y_meas.
+    %   [g, rho] = model.Environment.output(s) takes NED position alone.
 
     properties (SetAccess=immutable)
         RigidBody
@@ -63,7 +69,11 @@ classdef AircraftModel
             model.Controller = options.Controller;
             model.Wind = options.Wind;
             model.Residual = options.Residual;
-            model.Measurement = options.Measurement;
+            if isequal(options.Measurement, "RigidBody")
+                model.Measurement = aces.measurementModel("RigidBody", model.RigidBody);
+            else
+                model.Measurement = options.Measurement;
+            end
             model.Layout = aces.stateLayout(model);
         end
 
