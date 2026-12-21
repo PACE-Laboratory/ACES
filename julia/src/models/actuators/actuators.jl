@@ -14,11 +14,9 @@
 
 Return `true` when `h_act` depends on the current control input `u`.
 
-The simulation uses this trait to choose an acyclic signal order. The
-conservative default is `true`: the controller output is evaluated first and
-must not use `δ`. Models whose output is determined entirely by actuator state
-should return `false`; their `δ` is evaluated before the controller and their
-`h_act` implementation must not use `u`.
+The default is `true`. Return `false` when the actuator output is independent
+of `u`. In this case the simulation passes an unavailable command to `h_act`
+to enforce that independence.
 """
 actuator_direct_feedthrough(::AbstractActuatorModel) = true
 

@@ -331,18 +331,27 @@ function f_ν(
 end
 
 """Decode an integration vector into a `RigidBodyState`."""
-function state_view(model::RigidBody, x_rb::AbstractVector{T}) where {T<:Real}
-    length(x_rb) == state_dimension(model) ||
+state_view(model::RigidBody, x_rb::AbstractVector{<:Real}) =
+    _state_view(model.attitude, x_rb)
+
+# Standalone calls without a model support only the two standard Julia layouts.
+function _state_view(x_rb::AbstractVector{<:Real})
+    length(x_rb) == 12 && return _state_view(EulerAngles(), x_rb)
+    length(x_rb) == 13 && return _state_view(UnitQuaternion(), x_rb)
+    throw(DimensionMismatch("expected 12 Euler or 13 quaternion states, or supply rigid_body"))
+end
+
+function _state_view(
+    attitude::AbstractAttitudeRepresentation, x_rb::AbstractVector{T},
+) where {T<:Real}
+    n_pose = pose_dimension(attitude)
+    length(x_rb) == n_pose + 6 ||
         throw(DimensionMismatch("x_rb has the wrong length"))
-    n_pose = pose_dimension(model)
-    # Avoid copies while splitting x_rb = [η; v; ω].
-    η = @view x_rb[1:n_pose]
-    ν = @view x_rb[n_pose+1:n_pose+6]
     return RigidBodyState(
-        Vec3{T}(η[1:3]),
-        Mat3{T}(R_IB(model.attitude, @view η[4:end])),
-        Vec3{T}(ν[1:3]),
-        Vec3{T}(ν[4:6]),
+        Vec3{T}(@view x_rb[1:3]),
+        Mat3{T}(R_IB(attitude, @view x_rb[4:n_pose])),
+        Vec3{T}(@view x_rb[n_pose+1:n_pose+3]),
+        Vec3{T}(@view x_rb[n_pose+4:n_pose+6]),
     )
 end
 

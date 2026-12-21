@@ -244,10 +244,14 @@ function aerodynamic_loads(
     δ::AbstractVector,
     ρ::Real,
 )
+    y_res = h_res(model.residual, x_res, v_r, ω_r, x_aero, δ, ρ)
+    return _loads_with_residual(model, x_aero, v_r, ω_r, δ, ρ, y_res)
+end
+
+function _loads_with_residual(model, x_aero, v_r, ω_r, δ, ρ, y_res)
     y_model = h_model(model.nominal, v_r, ω_r, x_aero, δ, ρ)
     y_model isa AbstractVector && length(y_model) == 6 ||
         throw(DimensionMismatch("h_model must return a six-vector"))
-    y_res = h_res(model.residual, x_res, v_r, ω_r, x_aero, δ, ρ)
     y_res isa AbstractVector && length(y_res) == 6 ||
         throw(DimensionMismatch("h_res must return a six-vector"))
     y_aero = Vec6(y_model) + Vec6(y_res)

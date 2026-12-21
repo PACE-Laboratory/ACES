@@ -33,10 +33,6 @@
 #         controller = MyController(...),
 #     )
 #
-# With `actuator=nothing`, both controller methods must ignore their `δ`
-# argument. Core checks this assumption by passing a sentinel that throws if
-# the controller attempts to inspect it.
-#
 # This explicit composition is the only model-selection mechanism: no global
 # registry or source-file editing is required.
 
@@ -50,13 +46,14 @@
 
 Concrete selection of every subsystem used by one simulation.
 
+Use `measurement=IdealMeasurement()` for `[x; ϖ; y_res]` when the residual is available before control.
 The keyword constructor resolves `measurement=IdealMeasurement(:rigid_body)`
 to a measurement of this aircraft's raw rigid-body state coordinates.
+It supplies `rigid_body` to built-in wind fields and filters for state decoding.
 
 Set `actuator=nothing` to omit actuator dynamics; core then uses `δ = u` and
-allocates no actuator state. In that configuration, `f_ctrl` and `h_ctrl` must
-not use their `δ` argument. Core enforces the assumption by passing a sentinel
-that throws `ArgumentError` if inspected.
+allocates no actuator state. Estimators receive aircraft and environment information
+only through `y_meas`. Controllers receive feedback only through `xhat`.
 """
 struct AircraftModel{RB,E,W,A,ACT,MEAS,EST,CTRL}
     rigid_body::RB
@@ -80,6 +77,7 @@ function AircraftModel(
     estimator::AbstractEstimator,
     controller::AbstractController,
 )
+    wind = _resolve_wind(wind, rigid_body)
     model = AircraftModel(
         rigid_body,
         environment,
@@ -99,6 +97,16 @@ function AircraftModel(
 end
 
 _resolve_measurement(measurement::AbstractMeasurementModel, model::AircraftModel) = measurement
+
+struct _FullMeasurement{M}
+    aircraft::M
+end
+
+function _resolve_measurement(
+    ::IdealMeasurement{<:Union{_FullMeasurementSelector,_FullMeasurement}}, model::AircraftModel,
+)
+    return IdealMeasurement(_FullMeasurement(model))
+end
 
 function _resolve_measurement(
     ::IdealMeasurement{_RigidBodyMeasurementSelector}, model::AircraftModel,
@@ -248,12 +256,6 @@ Base.size(signal::_UnavailableSignal) = throw(ArgumentError(signal.message))
 Base.getindex(signal::_UnavailableSignal, indices...) =
     throw(ArgumentError(signal.message))
 
-@inline function _unavailable_actuator_output(::Type{T}) where {T}
-    return _UnavailableSignal{T}(
-        "the controller may not use δ when no actuator output is available",
-    )
-end
-
 @inline function _unavailable_control_input(::Type{T}) where {T}
     return _UnavailableSignal{T}(
         "h_act may not use u when actuator_direct_feedthrough(model) is false",
@@ -266,112 +268,79 @@ end
     return value
 end
 
-function _controller_actuator_outputs(model, states, xhat, v_r, ω_r, ϖ, T, t)
-    if isnothing(model.actuator)
-        # With no actuator model there is no independently available δ. The
-        # controller is evaluated without it, then the ideal relation δ = u is
-        # applied. The sentinel turns the modeling assumption into a runtime
-        # check instead of silently supplying a guessed value.
-        unavailable_δ = _unavailable_actuator_output(T)
-        u = _require_vector(
-            "h_ctrl",
-            h_ctrl(
-                model.controller,
-                states.x_ctrl,
-                states.x_rb,
-                unavailable_δ,
-                ϖ,
-                xhat,
-                t,
-            ),
-        )
-        return (u=u, δ=copy(u))
-    end
+function _flight_conditions(model, states, t)
+    rb_state = state_view(model.rigid_body, states.x_rb)
+    env = environment(model.environment, rb_state.s)
+    ϖ = h_w(model.wind, states.x_w, states.x_rb, t)
+    relative = _wind_triangle(rb_state, ϖ)
 
-    if actuator_direct_feedthrough(model.actuator)
-        # A direct-feedthrough actuator needs the current command, so h_ctrl
-        # must not use δ. Evaluate u first and δ second.
-        unavailable_δ = _unavailable_actuator_output(T)
-        u = _require_vector(
-            "h_ctrl",
-            h_ctrl(
-                model.controller,
-                states.x_ctrl,
-                states.x_rb,
-                unavailable_δ,
-                ϖ,
-                xhat,
-                t,
-            ),
-        )
-        δ = _require_vector(
-            "h_act",
-            h_act(model.actuator, states.x_act, v_r, ω_r, u),
-        )
-        return (u=u, δ=δ)
-    end
+    return (; rb_state, env, ϖ, relative)
+end
 
-    # A state-output actuator supplies δ without the current command. Evaluate
-    # δ first so controllers may use the physical actuator configuration.
-    unavailable_u = _unavailable_control_input(T)
-    δ = _require_vector(
-        "h_act",
-        h_act(model.actuator, states.x_act, v_r, ω_r, unavailable_u),
-    )
-    u = _require_vector(
-        "h_ctrl",
-        h_ctrl(
-            model.controller,
-            states.x_ctrl,
-            states.x_rb,
-            δ,
-            ϖ,
-            xhat,
-            t,
-        ),
-    )
-    return (u=u, δ=δ)
+function _actuator_before_control(model, states, relative)
+    actuator = model.actuator
+    (isnothing(actuator) || actuator_direct_feedthrough(actuator)) && return nothing
+    input = _unavailable_control_input(eltype(states.x_act))
+    return _require_vector("h_act", h_act(actuator, states.x_act, relative.v_r, relative.ω_r, input))
+end
+
+function _full_measurement(model, x, states, conditions)
+    (; env, ϖ, relative) = conditions
+    δ = _actuator_before_control(model, states, relative)
+    # A direct actuator has no configuration until the controller runs.
+    input = isnothing(δ) ? _UnavailableSignal{eltype(x)}(
+        "IdealMeasurement() requires h_res before control; reading δ with direct feedthrough creates a potential algebraic loop",
+    ) : δ
+    y_res = h_res(model.aerodynamics.residual, states.x_res, relative.v_r, relative.ω_r,
+                  states.x_aero, input, env.ρ)
+    return (y_meas=_ideal_output(x, ϖ, y_res), δ=δ, y_res=y_res)
+end
+
+function (selection::_FullMeasurement)(x, t)
+    model = selection.aircraft
+    states = state_components(model, x)
+    return _full_measurement(model, x, states, _flight_conditions(model, states, t)).y_meas
+end
+
+function _controller_actuator_outputs(model, states, xhat, v_r, ω_r, t, δ)
+    u = _require_vector("h_ctrl", h_ctrl(model.controller, states.x_ctrl, xhat, t))
+    isnothing(model.actuator) && return (u=u, δ=copy(u))
+    if isnothing(δ)
+        δ = _require_vector("h_act", h_act(model.actuator, states.x_act, v_r, ω_r, u))
+    end
+    return (; u, δ)
 end
 
 """
     simulation_signals(model, x, t)
 
-Evaluate derived environment, wind, actuator, estimation, control, and
+Evaluate derived environment, wind, actuator, measurement, estimation, control, and
 aerodynamic signals at one simulation state and time.
 The environment is evaluated from position only, without a time argument.
+The wind output receives the full rigid-body state vector. The returned
+`rb_state` is a separate decoded view of the same state.
 """
 function simulation_signals(model::AircraftModel, x::AbstractVector, t::Real)
     states = state_components(model, x)
-    rb_state = state_view(model.rigid_body, states.x_rb)
-    env = environment(model.environment, rb_state.s)
-    ϖ = h_w(model.wind, states.x_w, rb_state, t)
-    relative = wind_triangle(rb_state, ϖ)
+    conditions = _flight_conditions(model, states, t)
+    (; rb_state, env, ϖ, relative) = conditions
+    (; v_r, ω_r) = relative
 
-    # Estimation depends only on the simulation state and time. Aircraft-
-    # specific x -> δ reconstruction, when required, is encapsulated inside
-    # these model methods rather than represented as a core argument.
-    y_meas = h_meas(model.measurement, states.x_meas, x, t)
-    xhat = h_est(model.estimator, states.x_est, y_meas, x, t)
+    if model.measurement isa IdealMeasurement{<:_FullMeasurement}
+        (; y_meas, δ, y_res) = _full_measurement(model, x, states, conditions)
+    else
+        y_meas = _require_vector("h_meas", h_meas(model.measurement, states.x_meas, x, t))
+        δ = _actuator_before_control(model, states, relative)
+        y_res = nothing
+    end
+    xhat = _require_vector("h_est", h_est(model.estimator, states.x_est, y_meas, t))
 
-    outputs = _controller_actuator_outputs(
-        model,
-        states,
-        xhat,
-        relative.v_r,
-        relative.ω_r,
-        ϖ,
-        eltype(x),
-        t,
-    )
-    loads = aerodynamic_loads(
-        model.aerodynamics,
-        states.x_aero,
-        states.x_res,
-        relative.v_r,
-        relative.ω_r,
-        outputs.δ,
-        env.ρ,
-    )
+    outputs = _controller_actuator_outputs(model, states, xhat, v_r, ω_r, t, δ)
+    if isnothing(y_res)
+        y_res = h_res(model.aerodynamics.residual, states.x_res, v_r, ω_r,
+                      states.x_aero, outputs.δ, env.ρ)
+    end
+    loads = _loads_with_residual(model.aerodynamics, states.x_aero, v_r, ω_r, outputs.δ, env.ρ, y_res)
 
     return (
         rb_state=rb_state,
@@ -430,32 +399,14 @@ function simulation_drift!(
         )
     end
 
-    dx[layout.estimator] .= f_est(
-        model.estimator,
-        states.x_est,
-        signals.y_meas,
-        x,
-        t,
+    dx[layout.estimator] = _require_vector(
+        "f_est", f_est(model.estimator, states.x_est, signals.y_meas, t),
     )
-    # The no-actuator assumption applies to both controller methods. Passing
-    # the same sentinel here ensures f_ctrl cannot read δ after h_ctrl has
-    # already established the command used by δ = u.
-    δ_ctrl = isnothing(model.actuator) ?
-             _unavailable_actuator_output(eltype(x)) :
-             signals.δ
-    dx[layout.controller] .= f_ctrl(
-        model.controller,
-        states.x_ctrl,
-        states.x_rb,
-        δ_ctrl,
-        signals.ϖ,
-        signals.xhat,
-        t,
-    )
+    dx[layout.controller] .= f_ctrl(model.controller, states.x_ctrl, signals.xhat, t)
 
     # Stochastic subsystem drifts occupy the final three state blocks, in the
     # same order as their independent Wiener-process column blocks.
-    dx[layout.wind] .= f_w(model.wind, states.x_w, signals.rb_state, t)
+    dx[layout.wind] .= f_w(model.wind, states.x_w, states.x_rb, t)
     dx[layout.residual] .= f_res(
         model.aerodynamics.residual,
         states.x_res,
@@ -465,11 +416,8 @@ function simulation_drift!(
         signals.δ,
         signals.ρ,
     )
-    dx[layout.measurement] .= f_meas(
-        model.measurement,
-        states.x_meas,
-        x,
-        t,
+    dx[layout.measurement] = _require_vector(
+        "f_meas", f_meas(model.measurement, states.x_meas, x, t),
     )
     return nothing
 end
@@ -505,7 +453,7 @@ function simulation_diffusion!(
         G,
         layout.wind,
         columns,
-        σ_w(model.wind, states.x_w, signals.rb_state, t),
+        σ_w(model.wind, states.x_w, states.x_rb, t),
         "wind",
     )
     first_column = last(columns) + 1
@@ -597,7 +545,7 @@ Preflight an assembled aircraft model at initial state `x0` and time `t`.
 Validation checks subsystem state and noise dimensions, requires finite real
 initial-state entries, and evaluates the assembled drift and any diffusion
 blocks. This catches missing methods, incompatible output dimensions,
-non-finite initial outputs, and controller/actuator causality violations before
+non-finite initial outputs, and actuator feedthrough violations before
 the numerical problem is constructed. It returns `nothing` on success.
 
 Validation establishes consistency only at the supplied state and time;

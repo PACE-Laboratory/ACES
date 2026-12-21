@@ -36,12 +36,11 @@ zero_aerodynamics = QuasiSteadyAerodynamics(
 
 estimator = IdentityEstimator()
 
-# With actuator=nothing, both controller callables must ignore δ. ACES then
-# evaluates the command once and applies the ideal relation δ = u.
+# The rigid-body measurement and identity estimator supply the rigid-body state as xhat.
 controller = FunctionController(
     0,
-    (x_ctrl, x_rb, δ, ϖ, xhat, t) -> empty_state(eltype(x_ctrl)),
-    (x_ctrl, x_rb, δ, ϖ, xhat, t) -> [0.0],
+    (x_ctrl, xhat, t) -> empty_state(eltype(x_ctrl)),
+    (x_ctrl, xhat, t) -> [0.0],
 )
 
 aircraft = AircraftModel(
@@ -81,9 +80,13 @@ final_states = state_components(aircraft, solution.u[end])
 final_rigid_body = state_view(aircraft.rigid_body, final_states.x_rb)
 ```
 
+For [full ideal feedback](src/models/measurement/CODE.md#built-in-measurement-models), pair `measurement=IdealMeasurement()` with `IdentityEstimator()`. The controller receives `[x; ϖ; y_res]` when the residual can be computed before the command.
+
 `IdealMeasurement(:rigid_body)` automatically selects the raw rigid-body state coordinates using the aircraft's state layout, so no separate rigid-body binding, manual slice, dimension lookup, or explicit copy is needed. Its output is a view into the simulation state that consumers must treat as read-only; `IdentityEstimator` returns an independent copy.
 
 `state_layout(aircraft)` reports the range assigned to every subsystem, while `state_components(aircraft, x)` returns non-copying named views of those blocks.
+
+To evaluate [wind](src/models/wind/CODE.md#state-inputs) at the final sample, use `ACES.h_w(aircraft.wind, final_states.x_w, final_states.x_rb, solution.t[end])`. All three wind hooks take the full rigid-body vector. Use `final_rigid_body` for inspecting decoded quantities.
 
 ## Visualizing saved results
 
@@ -129,13 +132,13 @@ using .MyAircraftModels
 aerodynamics = Aerodynamics(MyAircraftModels.MyAerodynamics(16.2))
 ```
 
-The same pattern applies to custom wind, actuator, measurement, estimator, controller, environment, and rigid-body models. Model evaluation hooks such as `F_model`, `f_aero`, and `h_ctrl` are public but unexported: use `ACES.` qualification or explicitly import the names you need. Model types, simulation entry points, state-access functions, and attitude conversions remain available through `using ACES`. The `validate` preflight is intended to catch missing methods, incorrect state dimensions, invalid diffusion blocks, and unsupported controller/actuator signal dependencies before integration starts.
+The same pattern applies to custom wind, actuator, measurement, estimator, controller, environment, and rigid-body models. Model evaluation hooks such as `F_model`, `f_aero`, and `h_ctrl` are public but unexported: use `ACES.` qualification or explicitly import the names you need. Model types, simulation entry points, state-access functions, and attitude conversions remain available through `using ACES`. The `validate` preflight is intended to catch missing methods, incorrect state dimensions, invalid diffusion blocks, and violations of the actuator feedthrough declaration before integration starts.
 
 ## Documentation
 
 The shared [notation reference](../NOTATION.md) and [simulation theory](../docs/theory/simulation.md) define the canonical mathematics and simulation contracts for both implementations. See [model design](../docs/design/architecture.md) for subsystem composition. Julia-specific implementation and API documentation lives in the `CODE.md` files beside the corresponding source files and in public docstrings.
 
-Start with [simulation assembly](src/CODE.md) or go directly to [rigid-body dynamics](src/models/rigid_body/CODE.md), [environment](src/models/environment/CODE.md), [wind](src/models/wind/CODE.md), [aerodynamics](src/models/aerodynamics/CODE.md), [actuators](src/models/actuators/CODE.md), [estimation](src/models/estimation/CODE.md), or [control](src/models/control/CODE.md).
+Start with [simulation assembly](src/CODE.md) or go directly to [rigid-body dynamics](src/models/rigid_body/CODE.md), [environment](src/models/environment/CODE.md), [wind](src/models/wind/CODE.md), [aerodynamics](src/models/aerodynamics/CODE.md), [actuators](src/models/actuators/CODE.md), [measurement](src/models/measurement/CODE.md), [estimation](src/models/estimation/CODE.md), or [control](src/models/control/CODE.md).
 
 See the [ACES documentation site](https://pace-laboratory.github.io/ACES/) or the [local build instructions](../README.md#documentation).
 

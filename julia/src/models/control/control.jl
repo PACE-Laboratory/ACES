@@ -6,10 +6,6 @@
 # workspace and subtype AbstractController. Implement state_dimension, f_ctrl,
 # and h_ctrl, then pass its instance as `controller` to AircraftModel. Keep only
 # general controller architectures in this package file.
-#
-# If AircraftModel is constructed with `actuator=nothing`, both controller
-# methods must ignore their `δ` argument. Core passes an unavailable sentinel
-# in that case, so attempting to read `δ` produces a clear ArgumentError.
 
 """
 Linear static feedback `u = u_ref - K*(xhat - x_ref)`.
@@ -39,7 +35,7 @@ state_dimension(::LinearStateFeedback) = 0
 """
 Linear dynamic output-feedback controller.
 
-`measurement(x_rb, δ, ϖ, xhat, t)` supplies `y`; by default it returns
+`measurement(xhat, t)` supplies `y`; by default it returns
 `xhat`.
 """
 struct LinearOutputFeedback{T<:Real,H} <: AbstractController
@@ -59,7 +55,7 @@ function LinearOutputFeedback(
     D_ctrl::AbstractMatrix{<:Real},
     u_ref::AbstractVector{<:Real},
     y_ref::AbstractVector{<:Real};
-    measurement=(x_rb, δ, ϖ, xhat, t) -> xhat,
+    measurement=(xhat, t) -> xhat,
 )
     n = size(A_ctrl, 1)
     p = length(u_ref)
@@ -97,8 +93,8 @@ state_dimension(model::LinearOutputFeedback) = size(model.A_ctrl, 1)
 
 General controller defined by user-supplied dynamics and output callables.
 
-When no actuator model is selected, both callables must ignore their `δ`
-argument.
+Both callables receive `(x_ctrl, xhat, t)`. The estimator output `xhat`
+contains all feedback used by the controller.
 """
 struct FunctionController{F,H} <: AbstractController
     n_ctrl::Int
@@ -116,13 +112,10 @@ state_dimension(model::FunctionController) = model.n_ctrl
 # Controller dynamics
 # -----------------------------------------------------------------------------
 
-"""Evaluate controller state drift `f_ctrl`."""
+"""Evaluate the controller state derivative `f_ctrl(model, x_ctrl, xhat, t)`."""
 function f_ctrl(
     ::LinearStateFeedback,
     x_ctrl::AbstractVector,
-    x_rb,
-    δ::AbstractVector,
-    ϖ::AbstractVector,
     xhat::AbstractVector,
     t::Real,
 )
@@ -133,9 +126,6 @@ end
 function f_ctrl(
     model::LinearOutputFeedback,
     x_ctrl::AbstractVector,
-    x_rb,
-    δ::AbstractVector,
-    ϖ::AbstractVector,
     xhat::AbstractVector,
     t::Real,
 )
@@ -143,7 +133,7 @@ function f_ctrl(
         throw(DimensionMismatch("x_ctrl has the wrong length"))
     # The measurement callback isolates controller design from the complete
     # simulation-state layout.
-    y = model.measurement(x_rb, δ, ϖ, xhat, t)
+    y = model.measurement(xhat, t)
     length(y) == length(model.y_ref) ||
         throw(DimensionMismatch("measurement has the wrong length"))
     return model.A_ctrl * x_ctrl + model.B_ctrl * (y - model.y_ref)
@@ -152,51 +142,40 @@ end
 function f_ctrl(
     model::FunctionController,
     x_ctrl::AbstractVector,
-    x_rb,
-    δ::AbstractVector,
-    ϖ::AbstractVector,
     xhat::AbstractVector,
     t::Real,
 )
     length(x_ctrl) == state_dimension(model) ||
         throw(DimensionMismatch("x_ctrl has the wrong length"))
-    return model.drift(x_ctrl, x_rb, δ, ϖ, xhat, t)
+    return model.drift(x_ctrl, xhat, t)
 end
 
 # -----------------------------------------------------------------------------
 # Controller outputs
 # -----------------------------------------------------------------------------
 
-"""Evaluate control input `h_ctrl`."""
+"""Evaluate the command `u = h_ctrl(model, x_ctrl, xhat, t)`."""
 function h_ctrl(
     model::LinearStateFeedback,
     x_ctrl::AbstractVector,
-    x_rb,
-    δ::AbstractVector,
-    ϖ::AbstractVector,
     xhat::AbstractVector,
     t::Real,
 )
     isempty(x_ctrl) || throw(DimensionMismatch("static feedback has no state"))
     length(xhat) == length(model.x_ref) ||
         throw(DimensionMismatch("xhat has the wrong length"))
-    # Static feedback operates on the estimator output rather than directly on
-    # the truth state x_rb.
     return model.u_ref - model.K * (xhat - model.x_ref)
 end
 
 function h_ctrl(
     model::LinearOutputFeedback,
     x_ctrl::AbstractVector,
-    x_rb,
-    δ::AbstractVector,
-    ϖ::AbstractVector,
     xhat::AbstractVector,
     t::Real,
 )
     length(x_ctrl) == state_dimension(model) ||
         throw(DimensionMismatch("x_ctrl has the wrong length"))
-    y = model.measurement(x_rb, δ, ϖ, xhat, t)
+    y = model.measurement(xhat, t)
     length(y) == length(model.y_ref) ||
         throw(DimensionMismatch("measurement has the wrong length"))
     return model.u_ref +
@@ -207,13 +186,10 @@ end
 function h_ctrl(
     model::FunctionController,
     x_ctrl::AbstractVector,
-    x_rb,
-    δ::AbstractVector,
-    ϖ::AbstractVector,
     xhat::AbstractVector,
     t::Real,
 )
     length(x_ctrl) == state_dimension(model) ||
         throw(DimensionMismatch("x_ctrl has the wrong length"))
-    return model.output(x_ctrl, x_rb, δ, ϖ, xhat, t)
+    return model.output(x_ctrl, xhat, t)
 end

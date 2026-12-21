@@ -10,7 +10,7 @@ Use Julia help (for example, `?ACES.simulate`) for the docstrings and method sig
 
 Low-level interfaces are declared `public` without being exported. Call them with `ACES.` or explicitly import the names needed for standalone subsystem evaluation or custom model development. This includes `RealT`, `Vec3`, `Vec4`, `Vec6`, and `Mat3`; rigid-body mathematical operators; environment, wind, aerodynamic, actuator, measurement, estimator, and controller evaluation hooks; and `simulation_drift!` and `simulation_diffusion!`. For example, use `ACES.h_ctrl(...)` to evaluate a controller, `ACES.ℳ(body)` to inspect its generalized mass matrix, or `import ACES: F_model` before extending `F_model` unqualified. Custom models should normally use `import ACES` and qualified method definitions as shown in the subsystem documentation.
 
-Names without an `export` or `public` declaration are implementation details, including solver imports and helpers such as `_controller_actuator_outputs` and `_resolve_measurement`.
+Names without an `export` or `public` declaration are implementation details, including solver imports and helpers such as `_controller_actuator_outputs`, `_resolve_wind` and `_resolve_measurement`.
 
 ## Constructing an Aircraft Model
 
@@ -29,11 +29,17 @@ model = AircraftModel(
 )
 ```
 
-Set `actuator=nothing` when the ideal relation `δ = u` should be used without an actuator state. In that configuration, both controller methods must ignore their `δ` argument.
+Set `actuator=nothing` when the ideal relation `δ = u` should be used without an actuator state. The [controller](models/control/CODE.md) computes the command from its state, the estimator output `xhat` and time for every actuator configuration.
 
-The keyword constructor resolves `IdealMeasurement(:rigid_body)` from this aircraft's `state_layout` during construction, including Euler, quaternion, and custom rigid-body state dimensions. The resulting measurement returns a view of the raw rigid-body coordinates, which consumers must treat as read-only; `IdentityEstimator` returns a copy. Other measurement models and `IdealMeasurement(h)` callbacks pass through unchanged. See the [measurement documentation](models/estimation/CODE.md) for standalone evaluation and aliasing details.
+The [measurement model](models/measurement/CODE.md) and [estimator](models/estimation/CODE.md) determine which signals reach the controller. Assembly calls `h_meas(model.measurement, states.x_meas, x, t)` with the full state `x`. Assembly calls `h_est(model.estimator, states.x_est, y_meas, t)` for feedback and `f_est(model.estimator, states.x_est, y_meas, t)` for the estimator derivative using the same measurement vector.
+
+The keyword constructor binds `IdealMeasurement()` to the aircraft so that it can report `[x; ϖ; y_res]`. Assembly reuses the wind and residual outputs for the dynamics. The residual must be available before the controller runs.
+
+The keyword constructor resolves `IdealMeasurement(:rigid_body)` from this aircraft's `state_layout` during construction, including Euler, quaternion, and custom rigid-body state dimensions. The resulting measurement returns a view of the raw rigid-body coordinates, which consumers must treat as read-only; `IdentityEstimator` returns a copy. Other measurement models and `IdealMeasurement(h)` callbacks pass through unchanged. See the [measurement documentation](models/measurement/CODE.md) for standalone evaluation and aliasing details.
 
 `simulation_signals(model, x, t)` evaluates the environment through `environment(model.environment, rb_state.s)`, using only the current inertial position. Custom environment models must implement this two-argument interface and return `(g=..., ρ=...)`. Environment outputs have no explicit time dependence; they can change as the aircraft position changes.
+
+Assembly calls all three [wind maps](models/wind/CODE.md#state-inputs) with `(model.wind, states.x_w, states.x_rb, t)`. The keyword constructor binds the selected rigid-body model to `FrozenWindField` and `ShapingFilterWind` for decoding and leaves custom wind models unchanged. The decoded `rb_state` remains available in the returned signals.
 
 ## State Assembly
 
@@ -54,6 +60,8 @@ states = state_components(model, x0)
 Keywords for zero-dimensional states may be omitted. Keywords for nonzero-dimensional optional states default to zero vectors of the required length.
 
 ## Validation and Simulation
+
+Assembly requires vector outputs from `h_meas` and `h_est` and derivative vectors matching the corresponding state lengths from `f_meas` and `f_est`.
 
 Call `validate(model, x0)` before a simulation when constructing or debugging a custom model. `simulation_problem` and `simulate` perform the same initial preflight automatically.
 
@@ -94,7 +102,7 @@ Every stateful subsystem implements `state_dimension`. Stochastic wind, aerodyna
 | `ACES.state_layout` | Return the canonical flat-state layout implied by an `AircraftModel`. |
 | `ACES.state_components` | Return non-copying, named views of every subsystem state in `x`. |
 | `ACES.initial_state` | Assemble subsystem initial conditions in the canonical flat-state order. |
-| `ACES.simulation_signals` | Evaluate derived environment, wind, actuator, estimation, control, and aerodynamic signals at one simulation state and time. |
+| `ACES.simulation_signals` | Evaluate derived environment, wind, actuator, measurement, estimation, control, and aerodynamic signals at one simulation state and time. |
 | `ACES.validate` | Preflight an assembled aircraft model at initial state `x0` and time `t`. |
 
 ## Numerical Problem API

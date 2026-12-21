@@ -1,6 +1,6 @@
 # Julia Code: Actuators
 
-This page documents ideal, first-order, and custom actuator models. See the [actuator theory](../../../../docs/theory/actuators.md) for the equations and the [controller interface](../control/CODE.md#defining-a-custom-controller) for the signal-order contract.
+This page documents ideal, first-order, and custom actuator models. See the [actuator theory](../../../../docs/theory/actuators.md) for the equations.
 
 The model types are exported. The evaluation and extension interfaces `actuator_direct_feedthrough`, `f_act`, and `h_act` are public but unexported; use `ACES.` qualification or import individual names explicitly.
 
@@ -19,7 +19,7 @@ actuator = DirectActuator()
 actuator = FirstOrderActuator(0.1, 4)
 ```
 
-`nothing` and `DirectActuator()` both produce an ideal input-output relation, but they have different controller causality contracts. With `nothing`, both controller methods must ignore `δ`. `DirectActuator` has direct feedthrough, so `h_ctrl` must ignore `δ`, while `f_ctrl` may use the resulting actuator output.
+`nothing` and `DirectActuator()` both give `δ = u`. Every controller receives its feedback through the estimator output `xhat`. The [controller interface](../control/CODE.md#defining-a-custom-controller) describes how to supply actuator-state feedback.
 
 ## Defining a Custom Actuator Model
 

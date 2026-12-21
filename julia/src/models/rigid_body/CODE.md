@@ -18,7 +18,7 @@ euler_body = RigidBody(1.0, inertia; attitude=EulerAngles())
 
 The attitude choice changes the rigid-body state dimension. The unit-quaternion state has 13 entries, while the Euler-angle state has 12.
 
-`state_view(model, x_rb)` decodes either representation into a common `RigidBodyState` containing position, rotation matrix, body velocity, and body angular velocity. Other subsystems consume this representation and therefore do not need to know which attitude coordinates are integrated.
+`state_view(model, x_rb)` decodes either representation into a common `RigidBodyState` containing position, rotation matrix, body velocity, and body angular velocity. Pass the original vector `x_rb` to the [wind maps](../wind/CODE.md#state-inputs) and `rigid_body_dynamics`. The decoded value is available as `simulation_signals(model, x, t).rb_state` for an assembled aircraft.
 
 ## Defining a Custom "Rigid"-Body Model
 
@@ -34,7 +34,7 @@ ACES.state_view(model::FlexibleBody, x_rb) = ...
 ACES.rigid_body_dynamics(model::FlexibleBody, x_rb, F, M, g) = ...
 ```
 
-The custom `state_view` result must expose the properties `s`, `R_IB`, `v`, and `ω`, because the environment, wind, and core assembly read those properties. `rigid_body_dynamics` must return a vector with `state_dimension(model)` entries.
+The custom `state_view` result must expose `s`, `R_IB`, `v`, and `ω` for environment evaluation, wind calculations and signal inspection. The built-in wind field and shaping filter use this method internally when assembled with the custom body. `rigid_body_dynamics` must return a vector with `state_dimension(model)` entries.
 
 ## Model Types
 
