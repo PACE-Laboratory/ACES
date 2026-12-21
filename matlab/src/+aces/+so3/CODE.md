@@ -1,10 +1,10 @@
 # MATLAB SO(3) utilities
 
-Use `aces.so3` for [active rotations](../../../../docs/theory/rigid-body.md#euler-angles), rotation vectors and their Jacobians. The functions take finite real `single` or `double` arrays. Vectors are 3-by-1 columns and matrices are 3-by-3. Rotation vectors use radians. See the [notation reference](../../../../NOTATION.md#rotation-vectors-and-jacobians) for the frame conventions.
+Use `aces.so3` for [active rotations](../../../../docs/theory/rigid-body.md#euler-angles), rotation vectors and their Jacobians. The functions take finite real `single` or `double` arrays. Vectors are 3-by-1 columns and matrices are 3-by-3. Rotation vectors use radians. See the [notation reference](../../../../NOTATION.md#general-mathematical-symbols-and-operators) for the SO(3) operators.
 
 ## Rotations and rotation vectors
 
-Always qualify `aces.so3.exp` and `aces.so3.log`. The package names leave MATLAB's element-wise `exp` and `log` available. A rotation vector specifies a single axis and angle. Use the [rigid-body attitude representations](../+rigidbody/CODE.md#attitude-conversions) for Euler angles and unit quaternions.
+Use the qualified names `aces.so3.exp` and `aces.so3.log` to distinguish these maps from MATLAB’s element-wise functions. The direction of `phi` gives the rotation axis and its norm gives the angle in radians. For Euler angles and unit quaternions, use the [rigid-body attitude representations](../+rigidbody/CODE.md#attitude-conversions).
 
 For example, a positive quarter-turn around the down axis maps north to east.
 
@@ -22,13 +22,13 @@ assert(norm(aces.so3.log(R) - phi) < 1e-14)
 | `aces.so3.exp(phi)` | Rotation equivalent to `expm(aces.so3.hat(phi))` |
 | `aces.so3.log(R)` | Principal rotation vector of length at most $\pi$ |
 
-`aces.so3.mustBeRotationMatrix(R)` requires a positive determinant and accepts an orthogonality residual `norm(R.'*R - eye(3),'fro')` up to `sqrt(eps(class(R)))`. It raises `aces:InvalidRotation` outside those limits. Both `aces.so3.log` and the built-in attitude representations’ `fromRotationMatrix` methods call this validator.
+`aces.so3.mustBeRotationMatrix(R)` requires a positive determinant and accepts an orthogonality residual `norm(R.'*R - eye(3),'fro')` up to `sqrt(eps(class(R)))`. A nonpositive determinant or excessive residual raises `aces:InvalidRotation`. Both `aces.so3.log` and the built-in attitude representations’ `fromRotationMatrix` methods call this validator.
 
-At a half-turn the axis sign is ambiguous. When the skew part is indistinguishable from zero near $\pi$, the first largest-magnitude axis component is chosen positive. Crossing this branch cut can reverse the sign of the principal vector.
+`aces.so3.log` returns the principal rotation vector, so a round trip through `exp` and `log` can change `phi` when its norm exceeds $\pi$. At a half-turn the axis sign is ambiguous. When the skew part is indistinguishable from zero near $\pi$, the first largest-magnitude axis component is chosen positive. Crossing this branch cut can reverse the sign of the principal vector.
 
 ## Choosing a Jacobian
 
-For a body-to-inertial rotation `R_IB = aces.so3.exp(phi)`, choose the **right Jacobian** for a body-frame angular velocity and the **left Jacobian** for its inertial components. The side refers to where the incremental rotation multiplies `R_IB`. These conventions follow the [rigid-body kinematics](../../../../docs/theory/rigid-body.md#rigid-body-kinematics) and [Solà, Deray and Atchuthan, Appendix B, equations 143–146](https://arxiv.org/pdf/1812.01537#page=15).
+For a body-to-inertial rotation `R_IB = aces.so3.exp(phi)`, choose the **right Jacobian** for a body-frame angular velocity and the **left Jacobian** for its inertial components. Each Jacobian maps rotation-vector rates to angular velocity. Use the corresponding inverse to recover the rates. These conventions follow the [rigid-body kinematics](../../../../docs/theory/rigid-body.md#rigid-body-kinematics) and [Solà, Deray and Atchuthan, Appendix B, equations 143–146](https://arxiv.org/pdf/1812.01537#page=15).
 
 ```matlab
 phi = [0.3; -0.2; 0.1];

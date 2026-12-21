@@ -1,7 +1,15 @@
 classdef (Abstract) WindModel
-    % Base class for wind models with external state and explicit noise inputs.
-    % All three maps take the current wind state, decoded rigid-body state
-    % and time. The caller supplies any Wiener increments separately.
+    % Wind maps with external state. Call drift, diffusion and output with
+    % `(x_w, x_rb, t)`, even when a particular model ignores an input.
+    % `x_w` is a NumStates-by-1 column, empty (0-by-1) for stateless wind.
+    % `x_rb` is the n_rb-by-1 rigid-body state column from states.RigidBody.
+    % Its order is [s; attitude coordinates; v; omega]. Use the rigid body's
+    % Attitude setting for models that need the body-to-NED rotation.
+    % `t` is a nonnegative scalar in seconds. Use finite real single or double
+    % values for these signals and the results.
+    % Drift has the size of x_w. Diffusion is NumStates-by-NumNoiseInputs.
+    % Output is [w; omega_w], a 6-by-1 column in NED and body axes respectively.
+    % The solver handles Wiener increments outside these maps.
 
     properties (SetAccess=immutable)
         NumStates

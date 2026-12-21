@@ -22,6 +22,14 @@ classdef (Abstract) AttitudeRepresentation
             converted = target.fromRotationMatrix(source.toRotationMatrix(coordinates));
         end
 
+        function R_IB = rotationMatrix(obj, x_rb)
+            % Extract the rotation matrix from the rigid body state vector
+            n_rb = 3 + obj.NumCoordinates + 6;
+            validateattributes(x_rb, {'single','double'}, {'real','finite','size',[n_rb 1]}, ...
+                'aces.rigidbody.RotationMatrix.rotationMatrix', 'x_rb')
+            R_IB = obj.toRotationMatrix(x_rb(4:3+obj.NumCoordinates));
+        end
+
         function rates = kinematics(obj, coordinates, omega)
             % Return coordinate rates for a body-frame angular velocity.
             validateattributes(omega, {'single','double'}, {'real','size',[3 1]}, ...
