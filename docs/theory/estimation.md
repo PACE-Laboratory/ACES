@@ -1,93 +1,75 @@
 # Theory: Estimation
 
-Symbols follow the [canonical notation](../../NOTATION.md).
+Symbols follow the [canonical notation](../../NOTATION.md#estimation-model).
+
+The estimator converts the [measurement vector](measurement.md#measurement-model) into the generalized state estimate $\bm{y}_\mathrm{est}=\hat{\bm{x}}$ used by the [controller](control.md#feedback-information). This feedback vector can contain a subset of the state, the full state or additional quantities such as wind velocity.
 
 ## Assumptions
 
-- The measured output is almost surely continuous and does not admit perturbation by addititve white noise
-- The estimator dynamics are continuous-time with no delay
-- The estimator output has no delay and is causal
+The estimator dynamics are continuous in time. The estimator is causal and introduces no pure delay.
 
 ## Inputs and Outputs
 
-**Inputs:**
+**Inputs**
 
-- Measurement model state, $\bm{x}_\mathrm{meas} \in \mathbb{R}^{n_\mathrm{meas}}$
-- Estimator state, $\bm{x}_\mathrm{est} \in \mathbb{R}^{n_\mathrm{est}}$
-- Simulation state, $\bm{x} \in \mathbb{R}^{n_x}$
-- Time, $t \in \mathbb{R}_+$
+- Estimator state $\bm{x}_\mathrm{est} \in \mathbb{R}^{n_\mathrm{est}}$
+- Measurement vector $\bm{y}_\mathrm{meas} \in \mathbb{R}^{p_\mathrm{meas}}$
+- Time $t \in \mathbb{R}_{\geq 0}$
 
-**Outputs:**
+**Outputs**
 
-- Extended state estimate $\hat{\bm{x}} \in \mathbb{R}^{p_\mathrm{est}}$
-- Measurement model state time derivative, $\dot{\bm{x}}_\mathrm{meas} \in \mathbb{R}^{n_\mathrm{meas}}$
-- Estimator state time derivative, $\dot{\bm{x}}_\mathrm{est} \in \mathbb{R}^{n_\mathrm{est}}$
-
-## Measurement Model
-
-The measured output $\bm{y}_\mathrm{meas} \in \mathbb{R}^{p_\mathrm{meas}}$ of a system may be assumed to satisfy either
-
-$$
-\bm{y}_\mathrm{meas} = \bm{h}_\mathrm{meas}(\bm{x},t) + \tilde{\bm{v}}_\mathrm{meas}
-$$
-
-where $\tilde{\bm{v}}_\mathrm{meas} \in \mathbb{R}^{m_\mathrm{est}}$ is the measurment disturbance (typically assumed to be zero-mean Gaussian white noise), or more formally, the stochastic input-output system
-
-$$
-\begin{aligned}
-	\mathrm{d}\bm{x}_\mathrm{meas} &= \bm{f}_\mathrm{meas}(\bm{x}_\mathrm{meas},\bm{x},t) \mathrm{d}t + \bm{\sigma}_\mathrm{meas} (\bm{x}_\mathrm{meas},\bm{x},t) \mathrm{d}\bm{W}_\mathrm{meas} \\
-	\bm{y}_\mathrm{meas} &= \bm{h}_\mathrm{meas}(\bm{x}_\mathrm{meas},\bm{x},t)
-\end{aligned}
-$$
-
-where $\bm{x}_\mathrm{meas} \in \mathbb{R}^{n_\mathrm{meas}}$ is the measurement-model state and $\bm{W}_\mathrm{meas}$ is a Wiener process defined on $\mathbb{R}^{m_\mathrm{meas}}$. Although this more formal formulation does not permit additive white noise to enter $\bm{y}_\mathrm{meas}$ directly, it can pose difficulties for numerical integration schemes and is therefore avoided. Moreover, real sensors and low-level navigation solutions are not directly perturbed by white noise.
+- Generalized state estimate $\bm{y}_\mathrm{est} \in \mathbb{R}^{p_\mathrm{est}}$
+- Estimator state derivative $\dot{\bm{x}}_\mathrm{est} \in \mathbb{R}^{n_\mathrm{est}}$
 
 ## State Estimator System
 
-In general, consider the state and/or disturbance estimation dynamical system
-
-$$
-\dot{\bm{x}}_\mathrm{est} = \bm{f}'_\mathrm{est}(\bm{x}_\mathrm{est},\bm{y}_\mathrm{meas},\bm{u}_\mathrm{est},t)
-$$
-
-where $\bm{x}_\mathrm{est} \in \mathbb{R}^{n_est}$ is the state of the estimator and $\bm{u}_\mathrm{est} \in \mathbb{R}^{m_est}$ is the input (known signal) for the purpose of designing and implementing the state estimation scheme. For simulation, we assume the mapping $\bm{x} \mapsto \bm{u}_\mathrm{est}$ is implemented in the estimator dynamics model such that
-
-$$
-\dot{\bm{x}}_\mathrm{est} = \bm{f}_\mathrm{est}(\bm{x}_\mathrm{est},\bm{y}_\mathrm{meas},\bm{x},t)
-$$
-
-The extended state estimate $\hat{\bm{x}} \in \mathbb{R}^{p_\mathrm{est}}$ (the output of the state estimation system) satisfies
-
-$$
-\hat{\bm{x}} = \bm{h}_\mathrm{est}'(\bm{x}_\mathrm{est},\bm{y}_\mathrm{meas},\bm{u}_\mathrm{est},t)
-$$
-
-which need not be an estimate of the entire state vector $\bm{x}$. For simulation, we assume
-
-$$
-\hat{\bm{x}} = \bm{h}_\mathrm{est}(\bm{x}_\mathrm{est},\bm{y}_\mathrm{meas},\bm{x},t)
-$$
-
-## Relationship to the Extended Kalman Filter
-
-Since our formulation does not admit true white measurement noise, we instead consider the measurement model
+The estimator receives its own state, the measurement vector and time. All information about the simulated aircraft and its environment, including any quantities treated as known inputs, enters through $\bm{y}_\mathrm{meas}$.
 
 $$
 \begin{aligned}
-	\mathrm{d}\bm{x}_\mathrm{meas} &= -\frac{1}{\tau} \bm{x}_\mathrm{meas} \mathrm{d}t + \frac{1}{\tau}\sqrt{\bm{R}} \, \mathrm{d}\bm{W}_\mathrm{meas} \\
-	\bm{y}_\mathrm{meas} &= \bm{h}(\bm{x}) + \bm{x}_\mathrm{meas}
+\dot{\bm{x}}_\mathrm{est} &= \bm{f}_\mathrm{est}(\bm{x}_\mathrm{est},\bm{y}_\mathrm{meas},t) \\
+\hat{\bm{x}} &= \bm{h}_\mathrm{est}(\bm{x}_\mathrm{est},\bm{y}_\mathrm{meas},t)
 \end{aligned}
 $$
 
-As $\tau \to 0$, $\bm{x}_\mathrm{meas}$ approaches white noise with power spectral density $\bm{R}$ in the distributional sense.
+Neither map has separate access to the simulation state $\bm{x}$. At fixed $\bm{x}_\mathrm{est}$, $\bm{y}_\mathrm{meas}$ and $t$, changing an unmeasured state component leaves both the estimator derivative and output unchanged.
 
-Let the estimator state be
+### Attitude estimation example
+
+For the [angular velocity and magnetometer example](measurement.md#example-exact-and-measured-angular-velocity), an attitude estimator can use the first three entries to propagate attitude and the last three to correct it. Internally, the algorithm can define a propagation input $\bm{u}_\mathrm{est}$ and an observation $\bm{z}_\mathrm{est}$ by
+
+$$
+\begin{aligned}
+\bm{u}_\mathrm{est} &= (\bm{y}_\mathrm{meas})_{1:3} \\
+\bm{z}_\mathrm{est} &= (\bm{y}_\mathrm{meas})_{4:6}
+\end{aligned}
+$$
+
+This partition is specific to the algorithm. Another estimator could treat the gyroscope reading as an observation of angular velocity. Both receive the same measurement vector.
+
+The simulation measurement model generates the magnetometer reading from the true attitude and modeled sensor errors. The estimator designer supplies an internal observation model to predict that reading from the estimated attitude. For example, a filter can rotate a known inertial magnetic field into body axes using its attitude estimate and subtract that prediction from $\bm{z}_\mathrm{est}$ to form the innovation. The simulated magnetometer can include a bias even if the filter assumes zero bias.
+
+### Ideal (identity) estimator
+
+The ideal estimator passes the complete measurement vector through unchanged.
+
+$$
+\hat{\bm{x}} = \bm{y}_\mathrm{meas}
+\qquad
+p_\mathrm{est} = p_\mathrm{meas}
+$$
+
+With the [ideal measurement model](measurement.md#ideal-measurement-model), the controller receives the exact state, generalized wind velocity and aerodynamic residuals. With the [rigid-body state measurement model](measurement.md#rigid-body-state-measurement-model), it receives only $\bm{x}_\mathrm{rb}$. With a noisy measurement model, the measurement errors also pass through unchanged.
+
+## Relationship to the Extended Kalman Filter
+
+For an extended Kalman filter that reports its entire state estimate, the estimator state also contains the error covariance $\bm{P}$.
 
 $$
 \bm{x}_\mathrm{est} = \begin{bmatrix}
-	\hat{\bm{x}} \\
-	\mathrm{vex}(\bm{P})
+\hat{\bm{x}} \\
+\mathrm{vex}(\bm{P})
 \end{bmatrix}
 $$
 
-where $\mathrm{vex}(\bm{P})$ is the vectorization of state matrix $\bm{P}$ of the differential Riccati equation.
+Here $\mathrm{vex}(\bm{P})$ denotes the vectorization of the covariance matrix governed by the differential Riccati equation. The [measurement disturbance](measurement.md#measurement-model) belongs to the measurement model. Its statistics can differ from those assumed in the filter design.

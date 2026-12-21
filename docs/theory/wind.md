@@ -8,7 +8,7 @@ Symbols follow the [canonical notation](../../NOTATION.md).
 
 - Wind model state, $\bm{x}_w \in \mathbb{R}^{n_w}$
 - Rigid body state, $\bm{x}_\mathrm{rb} \in \mathbb{R}^{n_\mathrm{rb}}$
-- Time, $t \in \mathbb{R}_+$
+- Time, $t \in \mathbb{R}_{\geq0}$
 
 **Outputs:**
 

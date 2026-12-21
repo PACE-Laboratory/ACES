@@ -11,8 +11,8 @@ The simulation represents the aircraft and its supporting models as a continuous
 - wind
 - nominal and residual aerodynamics
 - actuator dynamics
-- measurement dynamics
-- state estimation
+- [measurement dynamics and outputs](measurement.md)
+- [state and disturbance estimation](estimation.md)
 - feedback control
 
 The subsystem parameters are fixed over a simulation unless their time dependence is included explicitly in the corresponding model. A subsystem may be stateless, in which case it contributes algebraic outputs but no states to the dynamical system.
@@ -46,9 +46,23 @@ A stateless subsystem has zero state dimension and contributes an empty block. F
 
 The environment is stateless and depends only on inertial position: $\bm{g}=\bm{h}_g(\bm{s})$ and $\rho=h_\rho(\bm{s})$. These outputs have no explicit time dependence, although they may vary along the aircraft trajectory as $\bm{s}$ changes.
 
-The signal flow of subsystem outputs is shown below. Note that the appropriate components of the simulation state vector $\bm{x}$ are available to all blocks in this diagram.
+The diagram shows the common signal paths. Each subsystem also receives the state components specified by its equations. The [measurement model](measurement.md#measurement-model) selects which exogenous outputs to include.
 
 ![Signal flow of subsystem outputs](../assets/signal-flow.webp)
+
+For example, the [ideal measurement model](measurement.md#ideal-measurement-model) appends the wind and aerodynamic residual outputs to the state. When both outputs are available before the current command, the [estimator](estimation.md#state-estimator-system) and [controller](control.md#general-control-law-form) then use the following sequence.
+
+$$
+\begin{aligned}
+\bm{\varpi} &= \bm{h}_w(\bm{x}_w,\bm{x}_\mathrm{rb},t) \\
+\bm{y}_\mathrm{res} &= \bm{h}_\mathrm{res}(\bm{x}_\mathrm{res},\bm{v}_r,\bm{\omega}_r,\bm{x}_\mathrm{aero},\bm{\delta},\rho) \\
+\bm{y}_\mathrm{meas} &= \begin{bmatrix}\bm{x} \\ \bm{\varpi} \\ \bm{y}_\mathrm{res}\end{bmatrix} \\
+\hat{\bm{x}} &= \bm{h}_\mathrm{est}(\bm{x}_\mathrm{est},\bm{y}_\mathrm{meas},t) \\
+\bm{u} &= \bm{h}_\mathrm{ctrl}(\bm{x}_\mathrm{ctrl},\hat{\bm{x}},t)
+\end{aligned}
+$$
+
+The controller receives wind information only through $\hat{\bm{x}}$. The [identity estimator](estimation.md#ideal-identity-estimator) passes the complete measurement through, preserving $\bm{\varpi}$ even when $n_w=0$. An estimator that selects the first $n_x$ entries of this measurement returns only the [simulation state](#extended-simulation-state) $\bm{x}$.
 
 ## Extended Simulation Dynamics
 
@@ -67,7 +81,7 @@ $$
 \end{bmatrix}
 $$
 
-Stochastic forcing enters through the wind, aerodynamic model residual, and measurement model dynamics. Under the assumption that their driving Wiener processes are mutually independent, the diffusion matrix has the block form
+Stochastic forcing enters through the wind, aerodynamic model residual, and measurement dynamics. Under the assumption that their driving Wiener processes are mutually independent, the diffusion matrix has the block form
 
 $$
 \bm{\sigma} = \begin{bmatrix}

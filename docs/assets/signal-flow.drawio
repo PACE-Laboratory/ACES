@@ -50,16 +50,6 @@
             <mxPoint x="-35" y="-16" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="F-eSXwVaZE2TKgDTMJhH-96" edge="1" parent="1" source="F-eSXwVaZE2TKgDTMJhH-74" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.25;entryDx=0;entryDy=0;jumpStyle=arc;" target="F-eSXwVaZE2TKgDTMJhH-88">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="200.03" y="169" />
-              <mxPoint x="200.03" y="354.03" />
-              <mxPoint x="680.03" y="354.03" />
-              <mxPoint x="680.03" y="429" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
         <mxCell id="F-eSXwVaZE2TKgDTMJhH-74" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Wind Model" vertex="1">
           <mxGeometry height="60" width="120" x="40" y="139" as="geometry" />
         </mxCell>
@@ -89,7 +79,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="F-eSXwVaZE2TKgDTMJhH-79" connectable="0" parent="F-eSXwVaZE2TKgDTMJhH-78" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="actuator&lt;div&gt;state&lt;/div&gt;" vertex="1">
+        <mxCell id="F-eSXwVaZE2TKgDTMJhH-79" connectable="0" parent="F-eSXwVaZE2TKgDTMJhH-78" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="actuator&lt;div&gt;output&lt;/div&gt;" vertex="1">
           <mxGeometry relative="1" x="0.0047" y="-2" as="geometry">
             <mxPoint x="-26" y="10" as="offset" />
           </mxGeometry>
@@ -99,26 +89,10 @@
             <mxPoint x="440" y="189" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="F-eSXwVaZE2TKgDTMJhH-81" edge="1" parent="1" source="F-eSXwVaZE2TKgDTMJhH-82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="F-eSXwVaZE2TKgDTMJhH-91">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="670" y="169" />
-              <mxPoint x="670" y="254.02999999999997" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="F-eSXwVaZE2TKgDTMJhH-95" edge="1" parent="1" source="F-eSXwVaZE2TKgDTMJhH-82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.75;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="F-eSXwVaZE2TKgDTMJhH-88">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="920.03" y="169.13" />
-              <mxPoint x="920.03" y="458.80999999999995" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
         <mxCell id="F-eSXwVaZE2TKgDTMJhH-82" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Actuator Model" vertex="1">
           <mxGeometry height="60" width="120" x="480" y="139" as="geometry" />
         </mxCell>
-        <mxCell id="F-eSXwVaZE2TKgDTMJhH-83" edge="1" parent="1" source="F-eSXwVaZE2TKgDTMJhH-85" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.75;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="F-eSXwVaZE2TKgDTMJhH-91">
+        <mxCell id="F-eSXwVaZE2TKgDTMJhH-83" edge="1" parent="1" source="F-eSXwVaZE2TKgDTMJhH-85" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="F-eSXwVaZE2TKgDTMJhH-91">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="F-eSXwVaZE2TKgDTMJhH-84" connectable="0" parent="F-eSXwVaZE2TKgDTMJhH-83" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="measurements" vertex="1">
@@ -137,24 +111,27 @@
             </Array>
           </mxGeometry>
         </mxCell>
+        <mxCell id="controller-command" connectable="0" parent="F-eSXwVaZE2TKgDTMJhH-97" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="command" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
         <mxCell id="F-eSXwVaZE2TKgDTMJhH-88" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Control Law" vertex="1">
           <mxGeometry height="60" width="120" x="480" y="414" as="geometry" />
         </mxCell>
         <mxCell id="F-eSXwVaZE2TKgDTMJhH-94" edge="1" parent="1" source="F-eSXwVaZE2TKgDTMJhH-91" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="F-eSXwVaZE2TKgDTMJhH-88">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="880.03" y="269" />
+              <mxPoint x="880.03" y="284" />
               <mxPoint x="880.03" y="444.03" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="F-eSXwVaZE2TKgDTMJhH-98" connectable="0" parent="F-eSXwVaZE2TKgDTMJhH-94" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="state&lt;div&gt;estimate&lt;/div&gt;" vertex="1">
+        <mxCell id="F-eSXwVaZE2TKgDTMJhH-98" connectable="0" parent="F-eSXwVaZE2TKgDTMJhH-94" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="feedback&lt;div&gt;vector&lt;/div&gt;" vertex="1">
           <mxGeometry relative="1" x="-0.5245" y="-1" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="F-eSXwVaZE2TKgDTMJhH-91" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Estimator" vertex="1">
-          <mxGeometry height="60" width="120" x="730" y="239" as="geometry" />
+          <mxGeometry height="60" width="120" x="730" y="254" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
